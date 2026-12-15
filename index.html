@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Log: a gentle helper for new parents</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('littlelog.theme'))||{},r=document.documentElement;r.setAttribute('data-accent',p.a||'classic');if(p.m==='dark'||((!p.m||p.m==='auto')&&matchMedia('(prefers-color-scheme:dark)').matches))r.setAttribute('data-dark','');}catch(e){}})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef0f7;--card:#fff;--ink:#232846;--mute:#6a7090;--line:#dde0ee;--feed:#3b78b0;--sleep:#6a5aa8;--diaper:#c98a1f;--r:18px}
-@media (prefers-color-scheme:dark){:root{--bg:#161a2e;--card:#20253f;--ink:#eceefa;--mute:#9aa0c4;--line:#323859;--feed:#6fa8dc;--sleep:#a597e0;--diaper:#e6b04e}}
+:root{--bg:#eef0f7;--card:#fff;--ink:#232846;--mute:#6a7090;--line:#dde0ee;--feed:#3b78b0;--sleep:#6a5aa8;--diaper:#c98a1f;--r:18px;--accent:#232846;--acttext:#fff}
+:root[data-dark]{--bg:#161a2e;--card:#20253f;--ink:#eceefa;--mute:#9aa0c4;--line:#323859;--feed:#6fa8dc;--sleep:#a597e0;--diaper:#e6b04e;--accent:#eceefa;--acttext:#14172a;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
@@ -16,12 +17,12 @@ h1{font-size:1.7rem;font-weight:800;margin:0 0 6px;line-height:1.25}
 .sub{color:var(--mute);margin:4px 0 16px}
 input,select{font:inherit;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;margin:5px 0}
 button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.btn{margin-top:8px;border:0;border-radius:12px;padding:12px 20px;background:var(--ink);color:var(--card);font:inherit;font-weight:800;cursor:pointer}
+.btn{margin-top:8px;border:0;border-radius:12px;padding:12px 20px;background:var(--accent);color:var(--card);font:inherit;font-weight:800;cursor:pointer}
 .btn.quiet{background:none;color:var(--mute);text-decoration:underline;padding:10px 0}
 .err{color:#c0392b;font-weight:600;min-height:1.4em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .chip{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer}
-.chip.sel{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.chip.sel{border-color:var(--accent);background:var(--accent);color:var(--card)}
 .age{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
 .age div{background:var(--card);border-radius:var(--r);padding:14px 6px;text-align:center}
 .age b{display:block;font-size:2.2rem;font-weight:800;line-height:1.1}
@@ -33,12 +34,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .last{color:var(--mute);font-size:.9rem;margin:0 0 14px}
 .when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--mute);font-size:.9rem}
 .acts{display:grid;gap:12px}
-.act{border:0;border-radius:var(--r);padding:20px;font:inherit;font-weight:800;font-size:1.2rem;color:#fff;text-align:left;cursor:pointer;min-height:68px}
+.act{border:0;border-radius:var(--r);padding:20px;font:inherit;font-weight:800;font-size:1.2rem;color:var(--acttext);text-align:left;cursor:pointer;min-height:68px}
 .act small{display:block;font-weight:600;opacity:.9;font-size:.85rem}
 .f{background:var(--feed)}.s{background:var(--sleep)}.d{background:var(--diaper)}
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-weight:800;margin-left:14px;cursor:pointer;padding:0}
 .hint{color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:var(--r);padding:14px 16px;margin:8px 0}
-.tipcard{background:var(--card);border-left:6px solid var(--sleep);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
+.tipcard{background:var(--card);border-left:6px solid var(--accent);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
 .tipcard b{display:block;margin-bottom:2px}
 .tipcard span{color:var(--mute);font-size:.92rem}
 details.urgent{border-left:6px solid #c0392b}
@@ -50,16 +51,16 @@ details.urgent h4{margin:12px 0 2px;font-size:.95rem}
 .gcard p{margin:0 0 14px;color:var(--mute);font-size:1rem;line-height:1.45}
 .dots{display:flex;gap:7px;justify-content:center;margin:6px 0 14px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.dot.on{background:var(--ink)}
+.dot.on{background:var(--accent)}
 .grow{display:flex;justify-content:space-between;align-items:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9}
-@media (prefers-color-scheme:dark){.act{color:#14172a}}
+
 .sheet{background:var(--card);border-radius:var(--r);padding:12px 16px;margin-top:12px}
 .card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-top:16px}
 .card h2{font-size:1.05rem;margin:0 0 4px}
 .card p{margin:4px 0;color:var(--mute);font-size:.92rem}
 .checks label{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600}
-.checks input{width:22px;height:22px;accent-color:var(--sleep);margin:0}
+.checks input{width:22px;height:22px;accent-color:var(--accent);margin:0}
 details{margin-top:16px;background:var(--card);border-radius:var(--r);padding:12px 16px}
 summary{font-weight:800;cursor:pointer}
 .tips{margin:10px 0 0;padding-left:18px}
@@ -75,6 +76,54 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 .empty{color:var(--mute)}
 .foot{margin-top:26px;font-size:.8rem;color:var(--mute)}
 .foot button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin-right:10px}
+
+main{padding-bottom:104px}
+.hdr{position:sticky;top:0;z-index:12;background:var(--bg);margin:-20px -16px 10px;padding:16px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hdr h1{margin:0;font-size:1.45rem}
+.bell{position:relative;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.bell svg,.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:11px;background:#c0392b;color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav>div{display:flex;max-width:520px;margin:0 auto;gap:4px}
+.nav button{flex:1;background:none;border:0;color:var(--mute);font:inherit;font-size:.76rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;cursor:pointer;border-radius:14px}
+.nav button[aria-current=page]{color:var(--accent);background:var(--bg)}
+.nav button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.panel{position:fixed;top:72px;left:12px;right:12px;max-width:496px;margin:0 auto;max-height:70vh;overflow:auto;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.35);z-index:15}
+.panel h2{margin:0;font-size:1.1rem}
+ul.log li.new{border-left:5px solid var(--accent)}
+.toast{bottom:92px}
+.tab>.card:first-child,.tab>details:first-child{margin-top:4px}
+:root[data-accent="ocean"]{--accent:#2f6fa8;--bg:#e8f1f9}
+:root[data-accent="ocean"][data-dark]{--accent:#7ab4e6;--bg:#111c2a}
+:root[data-accent="rose"]{--accent:#c0446c;--bg:#fbebf0}
+:root[data-accent="rose"][data-dark]{--accent:#f08fb0;--bg:#2b1621}
+:root[data-accent="lavender"]{--accent:#7656bd;--bg:#f0ecfa}
+:root[data-accent="lavender"][data-dark]{--accent:#b8a5f0;--bg:#1e1933}
+:root[data-accent="mint"]{--accent:#26825f;--bg:#e6f5ef}
+:root[data-accent="mint"][data-dark]{--accent:#6fd0ae;--bg:#0f261e}
+:root[data-accent="sunshine"]{--accent:#a96c0f;--bg:#fbf1dc}
+:root[data-accent="sunshine"][data-dark]{--accent:#f2c25c;--bg:#2a2110}
+:root[data-accent="coral"]{--accent:#cc4f36;--bg:#fcede8}
+:root[data-accent="coral"][data-dark]{--accent:#f59a85;--bg:#2c1813}
+.hl{display:flex;align-items:center;gap:12px;min-width:0}
+.menuBtn{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.menuBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.scrim{position:fixed;inset:0;background:rgba(10,12,30,.55);z-index:18}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);background:var(--card);z-index:19;padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:6px 0 30px rgba(0,0,0,.3)}
+.drawer.open{transform:none;visibility:visible}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer h2{margin:0;font-size:1.2rem}
+.drawer h4{margin:24px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.drawer .btn{margin-top:0}
+.drawer .note{color:var(--mute);font-size:.85rem;margin:10px 0 0}
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw{background:none;border:0;font:inherit;font-size:.72rem;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:2px}
+.sw i{width:38px;height:38px;border-radius:50%;display:block;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink)}
+.sw[aria-pressed=true]{color:var(--ink);font-weight:800}
+.sw:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:10px}
+.drawer .foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:.88rem;margin:0}
+.drawer .foot button{margin:0;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -113,7 +162,34 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 </section>
 
 <section id="app" hidden>
-  <div class="top"><div><h1 id="title">Your baby</h1><p class="sub" id="sub" style="margin:0"></p></div><button class="btn quiet" id="edit">Edit details</button></div>
+  <header class="hdr">
+    <div class="hl">
+      <button class="menuBtn" id="menu" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div style="min-width:0"><h1 id="title">Your baby</h1><p class="sub" id="sub" style="margin:0"></p></div>
+    </div>
+    <button class="bell" id="bell" aria-label="Notifications" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge" hidden></span></button>
+  </header>
+
+  <div class="panel" id="panel" hidden role="dialog" aria-label="Recent activity">
+    <div class="grow"><h2>Recent activity</h2><button class="btn quiet" id="pClose" style="margin:0">Close</button></div>
+    <ul class="log" id="actList"></ul>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="grow"><h2>Menu</h2><button class="btn quiet" id="dClose" style="margin:0">Close</button></div>
+    <h4>Baby</h4>
+    <button class="btn" id="edit">Edit baby details</button>
+    <h4>Colour theme</h4>
+    <div class="sws" id="sws"></div>
+    <p class="note">Pick any colour you like. It only changes how the app looks on this phone, so each of you can choose your own.</p>
+    <h4>Appearance</h4>
+    <div class="chips" id="modeChips"><button class="chip" data-v="auto">Auto</button><button class="chip" data-v="light">Light</button><button class="chip" data-v="dark">Dark</button></div>
+    <h4>Account and help</h4>
+    <div class="foot" id="foot"></div>
+  </aside>
+
+  <div class="tab" data-tab="home">
   <div class="age" id="age" aria-label="Baby's age"><div><b id="aD">0</b><span>days</span></div><div><b id="aH">0</b><span>hours</span></div><div><b id="aM">0</b><span>minutes</span></div></div>
   <button class="btn" id="addDob" hidden>Add birth date and time</button>
 
@@ -137,7 +213,18 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     <button class="act d" id="bD">Diaper<small>one tap</small></button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <h3>Today <button class="btn quiet" id="undo">Undo last</button></h3>
+  <ul class="log" id="list"></ul>
+  <p class="hint" id="empty">Nothing logged yet today. Tap <b>Feed</b>, <b>Diaper</b> or <b>Start sleep</b> above and it will show up here. You can't get it wrong, and <b>Undo last</b> is always there.</p>
+  </div>
 
+  <div class="tab" data-tab="together" hidden>
+  <p class="hint" id="tgHint" hidden>You are the only one here so far. Share your family code (in the menu at the top left) with your partner so they can join.</p>
+  <section class="card" id="dutyCard" hidden>
+    <h2>Who's on baby duty?</h2>
+    <p>Take turns so each of you gets a real stretch of rest.</p>
+    <div class="chips" id="duty"></div>
+  </section>
   <section class="card" id="notesCard" hidden>
     <h2>Notes for each other</h2>
     <p>A kind word, a photo, a little hello from the day.</p>
@@ -145,24 +232,9 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     <div class="chips"><input id="nPhoto" type="file" accept="image/*" style="width:auto;border:0;padding:6px 0;margin:0"><button class="btn" id="nSend" style="margin:0">Send</button></div>
     <ul class="log" id="notes" style="margin-top:10px"></ul>
   </section>
+  </div>
 
-  <section class="card" id="dutyCard" hidden>
-    <h2>Who's on baby duty?</h2>
-    <p>Take turns so each of you gets a real stretch of rest.</p>
-    <div class="chips" id="duty"></div>
-  </section>
-
-  <section class="card checks">
-    <h2>Look after yourself too</h2>
-    <p>A tiny daily check-in, just for you. Resets every morning.</p>
-    <label><input type="checkbox" data-c="water"> Had some water</label>
-    <label><input type="checkbox" data-c="food"> Ate something real</label>
-    <label><input type="checkbox" data-c="rest"> Got a little rest</label>
-    <label><input type="checkbox" data-c="meds"> Took any medicine or vitamins as advised</label>
-    <label><input type="checkbox" data-c="out"> Fresh air or a stretch</label>
-    <label><input type="checkbox" data-c="ask"> Asked someone for help or a kind word</label>
-  </section>
-
+  <div class="tab" data-tab="care" hidden>
   <section class="card">
     <h2>Doctor visits</h2>
     <p>For baby or for mom. Add the next one so it isn't forgotten.</p>
@@ -172,7 +244,6 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     <button class="btn" id="vAdd" style="margin-top:4px">Add visit</button>
     <ul class="log" id="visits" style="margin-top:10px"></ul>
   </section>
-
   <details class="urgent"><summary>When to call the doctor</summary>
     <h4>Call the doctor right away if baby:</h4>
     <ul class="tips">
@@ -200,7 +271,6 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     </ul>
     <p style="color:var(--mute);font-size:.8rem">General information only, not medical advice. If something feels wrong, trust your instinct and call.</p>
   </details>
-
   <details><summary>Good to know</summary>
     <ul class="tips">
       <li>Newborns feed often, wake at night and sleep in short stretches. That is normal and it does get easier.</li>
@@ -212,17 +282,31 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     </ul>
     <p style="color:var(--mute);font-size:.8rem">General information only, not medical advice. Always follow your own doctor's guidance.</p>
   </details>
-
   <details><summary>Summary for the doctor</summary>
     <textarea id="sumTxt" readonly aria-label="Summary for the doctor"></textarea>
     <button class="btn" id="copy">Copy summary</button>
   </details>
+  </div>
 
-  <h3>Today <button class="btn quiet" id="undo">Undo last</button></h3>
-  <ul class="log" id="list"></ul>
-  <p class="hint" id="empty">Nothing logged yet today. Tap <b>Feed</b>, <b>Diaper</b> or <b>Start sleep</b> above and it will show up here. You can't get it wrong, and <b>Undo last</b> is always there.</p>
+  <div class="tab" data-tab="me" hidden>
+  <section class="card checks">
+    <h2>Look after yourself too</h2>
+    <p>A tiny daily check-in, just for you. Resets every morning.</p>
+    <label><input type="checkbox" data-c="water"> Had some water</label>
+    <label><input type="checkbox" data-c="food"> Ate something real</label>
+    <label><input type="checkbox" data-c="rest"> Got a little rest</label>
+    <label><input type="checkbox" data-c="meds"> Took any medicine or vitamins as advised</label>
+    <label><input type="checkbox" data-c="out"> Fresh air or a stretch</label>
+    <label><input type="checkbox" data-c="ask"> Asked someone for help or a kind word</label>
+  </section>
+  </div>
 
-  <p class="foot" id="foot"></p>
+  <nav class="nav" id="nav" aria-label="Main"><div>
+    <button data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Today</button>
+    <button data-t="together" id="navT" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.8-9.5-10A5 5 0 0 1 12 7a5 5 0 0 1 9.5 4c-1.5 5.2-9.500 10-9.500 10z"/></svg>Together</button>
+    <button data-t="care"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Care</button>
+    <button data-t="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
+  </div></nav>
 </section>
 </main>
 
@@ -250,7 +334,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 
   var $=function(id){return document.getElementById(id);};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-  var store=null, D={doc:{},logs:[],notes:[],visits:[]}, me={uid:'local',name:''}, offset=0, photo=null, editing=false, fid='', db=null, auth=null, cur='';
+  var store=null, D={doc:{},logs:[],notes:[],visits:[],activity:[]}, me={uid:'local',name:''}, offset=0, photo=null, editing=false, fid='', db=null, auth=null, cur='';
   function show(id){cur=id;['auth','family','welcome','app'].forEach(function(s){$(s).hidden=s!==id;});}
   function day(t){return new Date(t).toDateString();}
   function fmtT(t){return new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
@@ -264,7 +348,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   function LocalStore(){
     var K='littlelog.local', cb;
     try{var r=JSON.parse(localStorage.getItem(K));if(r)D=r;}catch(e){}
-    D.doc=D.doc||{};D.logs=D.logs||[];D.notes=[];D.visits=D.visits||[];
+    D.doc=D.doc||{};D.logs=D.logs||[];D.notes=[];D.visits=D.visits||[];D.activity=[];
     function persist(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}cb(D);}
     return {mode:'local',
       start:function(f){cb=f;cb(D);},
@@ -277,11 +361,11 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     return {mode:'fb',
       start:function(cb){
         ref.onSnapshot(function(s){D.doc=s.data()||{};cb(D);},function(e){alert('Could not load your family space: '+e.message);});
-        ['logs','notes','visits'].forEach(function(c){
-          var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:20);
-          q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);});});},
+        ['logs','notes','visits','activity'].forEach(function(c){
+          var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:c==='notes'?20:30);
+          q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);},function(){});});},
       patch:function(p){ref.update(p);},
-      add:function(c,o){var r=ref.collection(c).doc();r.set(o);return r.id;},
+      add:function(c,o){var r=ref.collection(c).doc();var p=r.set(o);if(c==='activity'&&p&&p.catch)p.catch(function(){});return r.id;},
       del:function(c,id){ref.collection(c).doc(id).delete();}};
   }
   function begin(s){store=s;store.start(onData);}
@@ -331,7 +415,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   /* ---------- welcome ---------- */
   var gender='';
   function openWelcome(){
-    editing=true;var b=baby();
+    closeDrawer(true);editing=true;var b=baby();
     $('wName').value=b.name||'';gender=b.gender||'';$('wDob').value=b.dob||'';
     Array.prototype.forEach.call($('wGender').children,function(c){c.classList.toggle('sel',c.dataset.v===gender&&(gender!==''||b.done));});
     show('welcome');
@@ -339,11 +423,84 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   $('wGender').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;gender=c.dataset.v;Array.prototype.forEach.call($('wGender').children,function(x){x.classList.toggle('sel',x===c);});};
   function finishWelcome(skip){
     var b=skip?Object.assign({},baby(),{done:true}):{name:$('wName').value.trim(),gender:gender,dob:$('wDob').value,done:true};
-    editing=false;store.patch({baby:b});show('app');
+    editing=false;store.patch({baby:b});if(!skip)notify('updated baby details');show('app');
   }
   $('wGo').onclick=function(){finishWelcome(false);};
   $('wSkip').onclick=function(){finishWelcome(true);};
   $('edit').onclick=$('addDob').onclick=openWelcome;
+
+  /* ---------- side menu and themes ---------- */
+  var THEMES=[['classic','Classic','#232846'],['ocean','Ocean','#2f6fa8'],['rose','Rose','#c0446c'],['lavender','Lavender','#7656bd'],['mint','Mint','#26825f'],['sunshine','Sunshine','#a96c0f'],['coral','Coral','#cc4f36']];
+  var pref={a:'classic',m:'auto'};
+  try{var tp=JSON.parse(localStorage.getItem('littlelog.theme'));if(tp)pref=Object.assign(pref,tp);}catch(e){}
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):null;
+  function applyTheme(){
+    var r=document.documentElement,dark=pref.m==='dark'||(pref.m==='auto'&&mq&&mq.matches);
+    r.setAttribute('data-accent',pref.a);if(dark)r.setAttribute('data-dark','');else r.removeAttribute('data-dark');
+    Array.prototype.forEach.call($('sws').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.a===pref.a));});
+    Array.prototype.forEach.call($('modeChips').children,function(c){c.classList.toggle('sel',c.dataset.v===pref.m);});
+  }
+  function savePref(){try{localStorage.setItem('littlelog.theme',JSON.stringify(pref));}catch(e){}applyTheme();}
+  THEMES.forEach(function(t){
+    var b=el('button','sw');b.dataset.a=t[0];b.setAttribute('aria-label',t[1]+' theme');
+    var i=el('i');i.style.background=t[2];b.appendChild(i);b.appendChild(el('span',null,t[1]));
+    b.onclick=function(){pref.a=t[0];savePref();};$('sws').appendChild(b);
+  });
+  $('modeChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;pref.m=c.dataset.v;savePref();};
+  if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
+  applyTheme();
+  function drawerOpen(){return $('drawer').classList.contains('open');}
+  function openDrawer(){closePanel();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('dClose').focus();}
+  function closeDrawer(noFocus){
+    if(!drawerOpen())return;
+    $('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true;
+    if(!noFocus)$('menu').focus();
+  }
+  $('menu').onclick=openDrawer;$('dClose').onclick=function(){closeDrawer();};$('scrim').onclick=function(){closeDrawer();};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+
+  /* ---------- tabs ---------- */
+  var curTab='home';
+  function showTab(t){
+    curTab=t;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(s){s.hidden=s.dataset.tab!==t;});
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    closePanel();window.scrollTo(0,0);
+  }
+  $('nav').onclick=function(e){var b=e.target.closest('button');if(b)showTab(b.dataset.t);};
+
+  /* ---------- notification bell (in-app only, no push) ---------- */
+  var panelOpen=false,since=0;
+  function seenKey(){return 'littlelog.seen.'+me.uid;}
+  function lastSeen(){try{var v=localStorage.getItem(seenKey());if(v===null){localStorage.setItem(seenKey(),String(Date.now()));return Date.now();}return +v;}catch(e){return Date.now();}}
+  function markSeen(){try{localStorage.setItem(seenKey(),String(Date.now()));}catch(e){}}
+  function notify(text){
+    if(!store||store.mode!=='fb')return;
+    store.add('activity',{t:Date.now(),by:me.uid,name:(D.doc.names||{})[me.uid]||me.name||'Your partner',text:text});
+  }
+  function renderAct(){
+    if(!store||store.mode!=='fb')return;
+    var items=D.activity.slice().sort(function(a,b){return b.t-a.t;}),ls=panelOpen?since:lastSeen();
+    var n=items.filter(function(a){return a.by!==me.uid&&a.t>ls;}).length;
+    $('badge').hidden=!n||panelOpen;$('badge').textContent=n>9?'9+':String(n);
+    $('bell').setAttribute('aria-label',n&&!panelOpen?'Notifications, '+n+' new':'Notifications');
+    if(!panelOpen)return;
+    var ul=$('actList');ul.innerHTML='';
+    items.forEach(function(a){
+      var li=el('li',a.by!==me.uid&&a.t>since?'new':''),dv=el('div',null,(a.by===me.uid?'You':(a.name||'Your partner'))+' '+a.text);
+      dv.appendChild(el('small',null,fmtDT(a.t)));li.appendChild(dv);ul.appendChild(li);
+    });
+    if(!items.length){var e=el('li',null,'Nothing yet. When your partner logs something, you will see it here.');e.style.color='var(--mute)';ul.appendChild(e);}
+    markSeen();
+  }
+  function closePanel(){if(!panelOpen)return;panelOpen=false;$('panel').hidden=true;renderAct();}
+  $('bell').onclick=function(){
+    if(panelOpen){closePanel();return;}
+    since=lastSeen();panelOpen=true;$('panel').hidden=false;markSeen();renderAct();
+  };
+  $('pClose').onclick=closePanel;
+  document.addEventListener('click',function(e){if(panelOpen&&!e.target.closest('#panel')&&!e.target.closest('#bell'))closePanel();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
 
   /* ---------- app ---------- */
   function age(){
@@ -398,6 +555,8 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 
     var shared=store.mode==='fb',mem=d.members||[];
     $('notesCard').hidden=!shared;$('dutyCard').hidden=!(shared&&mem.length>1);
+    $('navT').hidden=!shared;$('bell').hidden=!shared;$('tgHint').hidden=!(shared&&mem.length<2);
+    if(!shared&&curTab==='together')showTab('home');
     if(shared){
       var nl=$('notes');nl.innerHTML='';
       D.notes.slice().sort(function(a,b){return b.t-a.t;}).forEach(function(n){
@@ -410,7 +569,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
       });
       if(!D.notes.length){var en=el('li',null,'No notes yet. Leave your partner a kind word or a photo.');en.style.color='var(--mute)';nl.appendChild(en);}
       var du=$('duty');du.innerHTML='';
-      mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),((d.names||{})[u]||'Parent')+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});};du.appendChild(c);});
+      mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),((d.names||{})[u]||'Parent')+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});notify(u===me.uid?'took over baby duty':'handed baby duty to '+((d.names||{})[u]||'your partner'));};du.appendChild(c);});
     }
     var vl=$('visits');vl.innerHTML='';var now=Date.now();
     var up=D.visits.filter(function(v){return v.t>=now;}).sort(function(a,b){return a.t-b.t;}),past=D.visits.filter(function(v){return v.t<now;}).sort(function(a,b){return b.t-a.t;});
@@ -423,6 +582,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.checked=!!ck[c.dataset.c];});
     $('sumTxt').value=summary();
+    renderAct();
     $('foot').innerHTML='';
     if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var cc=el('button',null,'Copy code');cc.onclick=function(){try{navigator.clipboard.writeText(fid);}catch(e){}cc.textContent='Copied';};$('foot').appendChild(cc);var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
     else{$('foot').appendChild(el('span',null,'Everything stays on this device. Sharing between parents needs a free Firebase project (see setup steps).  '));var er=el('button',null,'Erase all data');er.onclick=function(){if(er.dataset.s){localStorage.removeItem('littlelog.local');location.reload();}else{er.dataset.s=1;er.textContent='Tap again to erase everything';}};$('foot').appendChild(er);}
@@ -435,18 +595,18 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   function toast(m,undo){var t=$('toast');t.innerHTML='';t.appendChild(el('span',null,m));
     if(undo){var u=el('button',null,'Undo');u.onclick=function(){undo();t.hidden=true;};t.appendChild(u);}
     t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},undo?5000:2500);}
-  function logIt(kind,label){var id=store.add('logs',{k:kind,t:when()});toast('Logged: '+label,function(){store.del('logs',id);});}
+  function logIt(kind,label){var id=store.add('logs',{k:kind,t:when()});notify(kind==='feed'?'logged a feed':'logged a diaper change');toast('Logged: '+label,function(){store.del('logs',id);});}
   $('bF').onclick=function(){logIt('feed','Feed');};
   $('bD').onclick=function(){logIt('diaper','Diaper');};
   $('bS').onclick=function(){
     var s=D.doc.sleepStart;
-    if(s){var ms=Math.max(0,Date.now()-s);store.add('logs',{k:'sleep',t:s,ms:ms});store.patch({sleepStart:null});toast('Woke up. Slept '+dur(ms));}
-    else{store.patch({sleepStart:when()});toast('Sleep started');}
+    if(s){var ms=Math.max(0,Date.now()-s);store.add('logs',{k:'sleep',t:s,ms:ms});store.patch({sleepStart:null});notify('woke baby up after '+dur(ms)+' of sleep');toast('Woke up. Slept '+dur(ms));}
+    else{store.patch({sleepStart:when()});notify('started baby\'s sleep');toast('Sleep started');}
   };
   $('undo').onclick=function(){var l=D.logs.slice().sort(function(a,b){return b.t-a.t;})[0];if(l)store.del('logs',l.id);};
   $('vAdd').onclick=function(){
     var v=$('vWhen').value;if(!v)return;
-    store.add('visits',{t:new Date(v).getTime(),who:$('vWho').value,note:$('vNote').value.trim()});$('vWhen').value='';$('vNote').value='';
+    store.add('visits',{t:new Date(v).getTime(),who:$('vWho').value,note:$('vNote').value.trim()});notify('added a doctor visit for '+$('vWho').value.toLowerCase()+' ('+fmtDT(new Date(v).getTime())+')');$('vWhen').value='';$('vNote').value='';
   };
   Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.onchange=function(){
     var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}ck[c.dataset.c]=c.checked;try{localStorage.setItem(checksKey(),JSON.stringify(ck));}catch(e){}};});
@@ -459,22 +619,22 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   $('nSend').onclick=function(){
     var t=$('nText').value.trim();if(!t&&!photo)return;
     var n={t:Date.now(),by:me.uid,name:me.name,text:t};if(photo)n.photo=photo;
-    store.add('notes',n);$('nText').value='';$('nPhoto').value='';photo=null;
+    store.add('notes',n);notify(photo?'shared a note with a photo':'sent a note');$('nText').value='';$('nPhoto').value='';photo=null;
   };
   $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
   /* ---------- first-time guide ---------- */
   var gi=0,steps=[
-    {t:'Welcome to Little Log',p:'A simple way to keep track of your baby\'s days, so you do not have to remember it all at 3 in the morning. Everything is one tap.'},
+    {t:'Welcome to Little Log',p:'A simple way to keep track of your baby\'s days, so you do not have to remember it all at 3 in the morning. Everything is one tap, and the tabs at the bottom keep things tidy.'},
     {t:'Log in one tap',p:'Tap Feed after each feed and Diaper at each change. For sleep, tap Start sleep when baby drops off and Wake up when they wake.'},
     {t:'Forgot to tap, or tapped by mistake?',p:'Before you tap, choose "15 min ago" or "30 min ago" under "It happened". Tapped the wrong button? Press Undo on the message that appears, or Undo last in the list.'},
-    {t:'You matter too',p:function(){return (store&&store.mode==='fb'?'Your partner can join with the family code at the bottom of the page, and you can leave each other notes. ':'Everything stays on this device. ')+'Tick off the small daily check-in for yourself, and open "When to call the doctor" any time you are unsure. You can reopen this guide from the bottom of the page.';}}
+    {t:'You matter too',p:function(){return (store&&store.mode==='fb'?'Your partner can join with the family code in the menu (top left). The bell at the top shows what your partner has logged, and you can leave each other notes in the Together tab. ':'Everything stays on this device. ')+'Tick off the small daily check-in for yourself, and open "When to call the doctor" any time you are unsure. You can reopen this guide from the menu (the three lines at the top left).';}}
   ];
   function GK(){return 'littlelog.guide.'+me.uid;}
   function guideSeen(){try{return !!localStorage.getItem(GK());}catch(e){return true;}}
   function drawGuide(){var st=steps[gi];$('gT').textContent=st.t;$('gP').textContent=typeof st.p==='function'?st.p():st.p;
     var dd=$('gD');dd.innerHTML='';steps.forEach(function(x,i){dd.appendChild(el('span',i===gi?'dot on':'dot'));});
     $('gNext').textContent=gi===steps.length-1?'Got it':'Next';$('gSkip').hidden=gi===steps.length-1;}
-  function openGuide(){gi=0;drawGuide();$('guide').hidden=false;$('gNext').focus();}
+  function openGuide(){closeDrawer(true);gi=0;drawGuide();$('guide').hidden=false;$('gNext').focus();}
   function closeGuide(){$('guide').hidden=true;try{localStorage.setItem(GK(),'1');}catch(e){}}
   $('gNext').onclick=function(){if(gi<steps.length-1){gi++;drawGuide();}else closeGuide();};
   $('gSkip').onclick=closeGuide;
@@ -491,7 +651,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     if(d<60)return ['Month 2','First social smiles often appear around 6 weeks. Keep up with check-ups and vaccines as your doctor advises.'];
     return ['Keep going','Routines start to appear slowly, and there is no single right schedule. You are doing better than you think.'];
   }
-  setInterval(function(){if(cur==='app'){age();render();}},30000);
+  setInterval(function(){if(cur==='app'&&!drawerOpen()){age();render();}},30000);
 
   if(FIREBASE_CONFIG){initFb();}else{begin(LocalStore());}
 })();
