@@ -1,5 +1,5 @@
 // Little Log service worker: lets the app install, and keeps the page available offline.
-var CACHE = 'littlelog-v3';
+var CACHE = 'littlelog-v4';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

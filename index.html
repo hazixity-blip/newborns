@@ -130,6 +130,18 @@ ul.log li.new{border-left:5px solid var(--accent)}
 .drawer .foot button{margin:0;font-size:.95rem}
 .inst ol{margin:8px 0;padding-left:22px}.inst li{margin:6px 0}
 #upd{position:fixed;left:0;right:0;top:0;z-index:100;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:var(--accent);color:var(--acttext);font-weight:700;text-align:center}#upd[hidden]{display:none}#upd button{border:2px solid var(--acttext);background:transparent;color:var(--acttext);border-radius:999px;padding:6px 16px;font:inherit;font-weight:800;cursor:pointer}
+.dz{display:grid;gap:10px;border:2px solid #b3261e;border-radius:14px;padding:12px;background:rgba(179,38,30,.07)}
+.dz p{margin:0}
+.drawer h4.dzh{color:#b3261e}
+:root[data-dark] .drawer h4.dzh{color:#ff8a7d}
+.btn.dbtn{background:#b3261e;color:#fff}
+.btn.dbtn:disabled{opacity:.4;cursor:not-allowed}
+.btn:disabled{cursor:not-allowed}
+.gcard.dng{border:3px solid #b3261e;max-height:92vh;overflow:auto}
+.dbanner{background:#b3261e;color:#fff;font-weight:800;letter-spacing:.04em;text-align:center;border-radius:12px;padding:9px 10px;margin:-6px 0 14px;font-size:.85rem}
+.gcard.dng .tips{margin:0 0 12px;color:var(--ink);font-size:.95rem}
+.gcard.dng .tips li{margin:4px 0}
+.gcard.dng label{display:block;font-weight:700;margin-top:10px}
 </style>
 </head>
 <body>
@@ -199,6 +211,14 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <div class="inst" id="inst"></div>
     <h4>Account and help</h4>
     <div class="foot" id="foot"></div>
+    <div id="dzWrap">
+      <h4 class="dzh">Danger zone (for testing)</h4>
+      <div class="dz">
+        <p class="note">These cannot be undone. Use them to start again from the very beginning.</p>
+        <button class="btn dbtn" id="dzData">Erase all data</button>
+        <button class="btn dbtn" id="dzAcct">Delete my account</button>
+      </div>
+    </div>
   </aside>
 
   <div class="tab" data-tab="home">
@@ -323,6 +343,21 @@ ul.log li.new{border-left:5px solid var(--accent)}
 </section>
 </main>
 
+<div class="overlay" id="danger" hidden role="alertdialog" aria-modal="true" aria-labelledby="xT" aria-describedby="xP">
+  <div class="gcard dng">
+    <div class="dbanner">&#9888; WARNING: THIS CANNOT BE UNDONE</div>
+    <h2 id="xT"></h2>
+    <p id="xP"></p>
+    <p style="margin:0 0 6px;font-weight:700;color:var(--ink)">This will permanently delete:</p>
+    <ul class="tips" id="xL"></ul>
+    <div id="xPassW"><label for="xPass">Your password</label><input id="xPass" type="password" autocomplete="current-password"></div>
+    <label for="xType">Type <b>DELETE</b> to confirm</label>
+    <input id="xType" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE">
+    <p class="err" id="xErr" role="alert"></p>
+    <div class="grow"><button class="btn quiet" id="xCancel">Cancel</button><button class="btn dbtn" id="xGo" disabled style="margin:0">Delete</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
   <div class="gcard">
     <h2 id="gT"></h2>
@@ -344,6 +379,9 @@ ul.log li.new{border-left:5px solid var(--accent)}
     appId: "1:48954796189:web:8af0f948b983c619804c74",
     measurementId: "G-S13BE33FSE"
   };
+
+  // Testing tools: the "Danger zone" in the menu (erase all data / delete account). Set to false before real parents use the app.
+  var SHOW_DANGER_ZONE = true;
 
   var $=function(id){return document.getElementById(id);};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -375,16 +413,31 @@ ul.log li.new{border-left:5px solid var(--accent)}
       del:function(c,id){D[c]=D[c].filter(function(x){return x.id!==id;});persist();}};
   }
   function FbStore(code){
-    var ref=db.collection('families').doc(code);
-    return {mode:'fb',
+    var ref=db.collection('families').doc(code), unsubs=[];
+    function stop(){unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];}
+    return {mode:'fb',ref:ref,stop:stop,
       start:function(cb){
-        ref.onSnapshot(function(s){D.doc=s.data()||{};cb(D);},function(e){alert('Could not load your family space: '+e.message);});
+        unsubs.push(ref.onSnapshot(function(s){
+          if(!s.exists){familyGone();return;}
+          D.doc=s.data()||{};cb(D);
+        },function(e){
+          if(e&&e.code==='permission-denied'){familyGone('You no longer have access to that family space, so you are back at the start.');return;}
+          alert('Could not load your family space: '+e.message);
+        }));
         ['logs','notes','visits','activity'].forEach(function(c){
           var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:c==='notes'?20:30);
-          q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);},function(){});});},
+          unsubs.push(q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);},function(){}));});},
       patch:function(p){ref.update(p);},
       add:function(c,o){var r=ref.collection(c).doc();var p=r.set(o);if(c==='activity'&&p&&p.catch)p.catch(function(){});return r.id;},
       del:function(c,id){ref.collection(c).doc(id).delete();}};
+  }
+  // The family space was erased (maybe by your partner): drop back to the create/join screen.
+  function familyGone(msg){
+    if(store&&store.stop)store.stop();
+    try{localStorage.removeItem('littlelog.fid.'+me.uid);}catch(e){}
+    store=null;fid='';editing=false;D={doc:{},logs:[],notes:[],visits:[],activity:[]};
+    closeDrawer(true);$('danger').hidden=true;showTab('home');
+    show('family');$('fErr').textContent=msg||'That family space was erased, so you are back at the start.';
   }
   function begin(s){store=s;store.start(onData);}
   function onData(){
@@ -481,7 +534,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     if(!noFocus)$('menu').focus();
   }
   $('menu').onclick=openDrawer;$('dClose').onclick=function(){closeDrawer();};$('scrim').onclick=function(){closeDrawer();};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('danger').hidden)closeDrawer();});
 
   /* ---------- tabs ---------- */
   var curTab='home';
@@ -581,6 +634,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
 
     var shared=store.mode==='fb',mem=d.members||[];
     $('notesCard').hidden=!shared;$('dutyCard').hidden=!(shared&&mem.length>1);
+    $('dzWrap').hidden=!SHOW_DANGER_ZONE;$('dzAcct').hidden=!shared;
     $('navT').hidden=!shared;$('bell').hidden=!shared;$('tgHint').hidden=!(shared&&mem.length<2);
     if(!shared&&curTab==='together')showTab('home');
     if(shared){
@@ -611,7 +665,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     renderAct();
     $('foot').innerHTML='';
     if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var cc=el('button',null,'Copy code');cc.onclick=function(){try{navigator.clipboard.writeText(fid);}catch(e){}cc.textContent='Copied';};$('foot').appendChild(cc);var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
-    else{$('foot').appendChild(el('span',null,'Everything stays on this device. Sharing between parents needs a free Firebase project (see setup steps).  '));var er=el('button',null,'Erase all data');er.onclick=function(){if(er.dataset.s){localStorage.removeItem('littlelog.local');location.reload();}else{er.dataset.s=1;er.textContent='Tap again to erase everything';}};$('foot').appendChild(er);}
+    else{$('foot').appendChild(el('span',null,'Everything stays on this device. Sharing between parents needs a free Firebase project (see setup steps).  '));}
     var hg=el('button',null,'How to use this app');hg.onclick=openGuide;$('foot').appendChild(hg);
     if(cur==='app'&&!guideSeen()&&$('guide').hidden)openGuide();
   }
@@ -648,6 +702,100 @@ ul.log li.new{border-left:5px solid var(--accent)}
     store.add('notes',n);notify(photo?'shared a note with a photo':'sent a note');$('nText').value='';$('nPhoto').value='';photo=null;
   };
   $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
+  /* ---------- danger zone (testing): erase all data / delete account ---------- */
+  var dMode='',dBusy=false,dOpener=null;
+  function clearMine(uid){
+    try{
+      var del=[];
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+        if(k&&k.indexOf('littlelog.')===0&&k!=='littlelog.theme'&&k.indexOf('.'+uid)>-1)del.push(k);}
+      del.forEach(function(k){localStorage.removeItem(k);});
+    }catch(e){}
+  }
+  function wipeSub(col){
+    return col.limit(400).get().then(function(s){
+      if(s.empty)return;
+      var b=db.batch();s.docs.forEach(function(d){b.delete(d.ref);});
+      return b.commit().then(function(){return s.size<400?null:wipeSub(col);});
+    });
+  }
+  function wipeFamily(ref){
+    var p=Promise.resolve();
+    ['logs','notes','visits','activity'].forEach(function(c){p=p.then(function(){return wipeSub(ref.collection(c));});});
+    return p.then(function(){return ref.delete();});
+  }
+  function leaveFamily(ref){
+    var rest=(D.doc.members||[]).filter(function(m){return m!==me.uid;}),u={},FV=firebase.firestore.FieldValue;
+    u.members=FV.arrayRemove(me.uid);u['names.'+me.uid]=FV.delete();u['roles.'+me.uid]=FV.delete();
+    if(D.doc.duty===me.uid&&rest.length)u.duty=rest[0];
+    return ref.update(u);
+  }
+  function eraseData(s){
+    if(!s||s.mode!=='fb'){clearMine('local');try{localStorage.removeItem('littlelog.local');}catch(e){}location.reload();return Promise.resolve();}
+    s.stop();
+    return wipeFamily(s.ref).then(function(){clearMine(me.uid);location.reload();},function(e){s.start(onData);throw e;});
+  }
+  function deleteAccount(s){
+    var u=auth.currentUser,uid=me.uid;
+    if(!u)return Promise.reject({code:'auth/no-user',message:'You are not signed in.'});
+    return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('xPass').value)).then(function(){
+      if(!s||s.mode!=='fb')return;
+      s.stop();
+      var others=(D.doc.members||[]).filter(function(m){return m!==uid;});
+      return (others.length?leaveFamily(s.ref):wipeFamily(s.ref)).catch(function(e){s.start(onData);throw e;});
+    }).then(function(){return u.delete();}).then(function(){clearMine(uid);location.reload();});
+  }
+  function dErrText(e){
+    var c=(e&&e.code)||'';
+    if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'That password is not right. Nothing was deleted.';
+    if(c==='auth/too-many-requests')return 'Too many tries. Wait a few minutes and try again. Nothing was deleted.';
+    if(c==='permission-denied')return 'Firestore blocked the delete. Your security rules must let family members delete, then try again. Some data may already be gone.';
+    if(c.indexOf('auth/')===0)return (e.message||'Sign-in problem.');
+    return ((e&&e.message)||'Something went wrong.')+' Some data may already be gone.';
+  }
+  function dLabel(){return dMode==='acct'?'Delete my account forever':'Erase everything forever';}
+  function dCheck(){
+    $('xGo').disabled=dBusy||$('xType').value.trim().toUpperCase()!=='DELETE'||(dMode==='acct'&&!$('xPass').value);
+  }
+  function openDanger(mode,opener){
+    var fb=store&&store.mode==='fb',alone=(D.doc.members||[]).length<2,L=[];
+    dMode=mode;dOpener=opener;dBusy=false;
+    if(mode==='acct'){
+      $('xT').textContent='Delete your account?';
+      $('xP').textContent='Your login will be permanently deleted. To use the app again you would have to sign up from scratch.';
+      L.push('Your login (email and password)');
+      L.push(alone?'Your whole family space: every feed, sleep and diaper entry, all notes and photos, doctor visits and baby details':'Your place in the family space. Your partner keeps the shared entries, notes and photos');
+      L.push('Your settings saved on this phone');
+    }else if(fb){
+      $('xT').textContent='Erase ALL data?';
+      $('xP').textContent='Everything in your family space will be erased for both of you. You stay signed in and can start again from the beginning.';
+      L.push('Every feed, sleep and diaper entry','All notes, photos and activity','All doctor visits','Baby details and the family code');
+      if(!alone)L.push('Your partner is sent back to the start on their phone too');
+      L.push('Your settings saved on this phone');
+    }else{
+      $('xT').textContent='Erase all data on this phone?';
+      $('xP').textContent='Everything you logged here will be erased.';
+      L.push('Every feed, sleep and diaper entry','Doctor visits and baby details','Your settings saved on this phone');
+    }
+    var ul=$('xL');ul.innerHTML='';L.forEach(function(t){ul.appendChild(el('li',null,t));});
+    $('xPassW').hidden=mode!=='acct';$('xPass').value='';$('xType').value='';$('xErr').textContent='';
+    $('xGo').textContent=dLabel();$('xCancel').disabled=false;dCheck();
+    $('danger').hidden=false;(mode==='acct'?$('xPass'):$('xType')).focus();
+  }
+  function closeDanger(){$('danger').hidden=true;if(dOpener)try{dOpener.focus();}catch(e){}}
+  $('dzData').onclick=function(){openDanger('data',this);};
+  $('dzAcct').onclick=function(){openDanger('acct',this);};
+  $('xType').oninput=dCheck;$('xPass').oninput=dCheck;
+  $('xCancel').onclick=closeDanger;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('danger').hidden&&!dBusy)closeDanger();});
+  $('xGo').onclick=function(){
+    if($('xGo').disabled)return;
+    dBusy=true;$('xErr').textContent='';$('xGo').textContent='Deleting...';$('xCancel').disabled=true;dCheck();
+    (dMode==='acct'?deleteAccount(store):eraseData(store)).catch(function(e){
+      dBusy=false;$('xCancel').disabled=false;$('xGo').textContent=dLabel();$('xErr').textContent=dErrText(e);dCheck();
+    });
+  };
+
   /* ---------- first-time guide ---------- */
   var gi=0,steps=[
     {t:'Welcome to Little Log',p:'A simple way to keep track of your baby\'s days, so you do not have to remember it all at 3 in the morning. Everything is one tap, and the tabs at the bottom keep things tidy.'},
