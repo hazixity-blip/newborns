@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Little Log: a gentle helper for new parents</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6a5aa8">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('littlelog.theme'))||{},r=document.documentElement;r.setAttribute('data-accent',p.a||'classic');if(p.m==='dark'||((!p.m||p.m==='auto')&&matchMedia('(prefers-color-scheme:dark)').matches))r.setAttribute('data-dark','');}catch(e){}})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -656,5 +660,6 @@ ul.log li.new{border-left:5px solid var(--accent)}
   if(FIREBASE_CONFIG){initFb();}else{begin(LocalStore());}
 })();
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
