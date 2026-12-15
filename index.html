@@ -36,6 +36,23 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .act{border:0;border-radius:var(--r);padding:20px;font:inherit;font-weight:800;font-size:1.2rem;color:#fff;text-align:left;cursor:pointer;min-height:68px}
 .act small{display:block;font-weight:600;opacity:.9;font-size:.85rem}
 .f{background:var(--feed)}.s{background:var(--sleep)}.d{background:var(--diaper)}
+.toast button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-weight:800;margin-left:14px;cursor:pointer;padding:0}
+.hint{color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:var(--r);padding:14px 16px;margin:8px 0}
+.tipcard{background:var(--card);border-left:6px solid var(--sleep);border-radius:var(--r);padding:12px 16px;margin:0 0 14px}
+.tipcard b{display:block;margin-bottom:2px}
+.tipcard span{color:var(--mute);font-size:.92rem}
+details.urgent{border-left:6px solid #c0392b}
+details.urgent h4{margin:12px 0 2px;font-size:.95rem}
+.overlay{position:fixed;inset:0;background:rgba(10,12,30,.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.overlay[hidden]{display:none}
+.gcard{background:var(--card);color:var(--ink);border-radius:24px;padding:26px 22px 18px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.gcard h2{margin:0 0 8px;font-size:1.35rem}
+.gcard p{margin:0 0 14px;color:var(--mute);font-size:1rem;line-height:1.45}
+.dots{display:flex;gap:7px;justify-content:center;margin:6px 0 14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--ink)}
+.grow{display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9}
 @media (prefers-color-scheme:dark){.act{color:#14172a}}
 .sheet{background:var(--card);border-radius:var(--r);padding:12px 16px;margin-top:12px}
 .card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-top:16px}
@@ -106,6 +123,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     <div><b id="nD">0</b><span>diapers today</span></div>
   </div>
   <p class="last" id="last"></p>
+  <section class="tipcard" id="dayTip" hidden><b id="dtH"></b><span id="dtB"></span></section>
 
   <div class="when" role="group" aria-label="When did it happen">
     <span>It happened:</span>
@@ -116,11 +134,9 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
   <div class="acts">
     <button class="act f" id="bF">Feed<small>one tap</small></button>
     <button class="act s" id="bS">Start sleep<small id="sSub">tap when baby falls asleep</small></button>
-    <button class="act d" id="bD">Diaper<small>wet, dirty or both</small></button>
+    <button class="act d" id="bD">Diaper<small>one tap</small></button>
   </div>
-  <section class="sheet" id="shD" hidden>
-    <div class="chips" id="dChips"><button class="chip" data-v="Wet">Wet</button><button class="chip" data-v="Dirty">Dirty</button><button class="chip" data-v="Wet and dirty">Both</button></div>
-  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <section class="card" id="notesCard" hidden>
     <h2>Notes for each other</h2>
@@ -157,6 +173,34 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     <ul class="log" id="visits" style="margin-top:10px"></ul>
   </section>
 
+  <details class="urgent"><summary>When to call the doctor</summary>
+    <h4>Call the doctor right away if baby:</h4>
+    <ul class="tips">
+      <li>Has a fever of 38 &deg;C (100.4 &deg;F) or higher and is under 3 months old.</li>
+      <li>Is very sleepy, hard to wake, or too weak or floppy to feed.</li>
+      <li>Refuses several feeds in a row, or keeps vomiting (green vomit is a reason to call at once).</li>
+      <li>Has far fewer wet diapers than your doctor told you to expect.</li>
+      <li>Has yellow skin or eyes that is spreading or getting deeper.</li>
+      <li>Has blood in the poop, or very pale or white poop.</li>
+      <li>Has a cord stump that is red, swollen, leaking pus or smells bad.</li>
+    </ul>
+    <h4>Emergency: call your local emergency number (112 in India) if baby:</h4>
+    <ul class="tips">
+      <li>Is struggling to breathe, grunting, or breathing very fast.</li>
+      <li>Has blue or grey lips or skin.</li>
+      <li>Is limp, unresponsive, or having a seizure.</li>
+    </ul>
+    <h4>For mom, call the doctor if you have:</h4>
+    <ul class="tips">
+      <li>Heavy bleeding (soaking a pad in an hour), or large clots.</li>
+      <li>Fever, severe headache, or changes in your vision.</li>
+      <li>Chest pain or trouble breathing. Get emergency help.</li>
+      <li>Pain, redness or swelling in one leg, or a wound that looks infected.</li>
+      <li>Thoughts of harming yourself or your baby. Please get help straight away.</li>
+    </ul>
+    <p style="color:var(--mute);font-size:.8rem">General information only, not medical advice. If something feels wrong, trust your instinct and call.</p>
+  </details>
+
   <details><summary>Good to know</summary>
     <ul class="tips">
       <li>Newborns feed often, wake at night and sleep in short stretches. That is normal and it does get easier.</li>
@@ -176,11 +220,20 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 
   <h3>Today <button class="btn quiet" id="undo">Undo last</button></h3>
   <ul class="log" id="list"></ul>
-  <p class="empty" id="empty">Nothing logged yet. Whenever you're ready.</p>
+  <p class="hint" id="empty">Nothing logged yet today. Tap <b>Feed</b>, <b>Diaper</b> or <b>Start sleep</b> above and it will show up here. You can't get it wrong, and <b>Undo last</b> is always there.</p>
 
   <p class="foot" id="foot"></p>
 </section>
 </main>
+
+<div class="overlay" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="gcard">
+    <h2 id="gT"></h2>
+    <p id="gP"></p>
+    <div class="dots" id="gD"></div>
+    <div class="grow"><button class="btn quiet" id="gSkip">Skip</button><button class="btn" id="gNext" style="margin:0">Next</button></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -216,7 +269,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     return {mode:'local',
       start:function(f){cb=f;cb(D);},
       patch:function(p){Object.assign(D.doc,p);persist();},
-      add:function(c,o){o.id=Date.now()+Math.random().toString(36).slice(2,6);D[c].push(o);persist();},
+      add:function(c,o){o.id=Date.now()+Math.random().toString(36).slice(2,6);D[c].push(o);persist();return o.id;},
       del:function(c,id){D[c]=D[c].filter(function(x){return x.id!==id;});persist();}};
   }
   function FbStore(code){
@@ -228,7 +281,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
           var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:20);
           q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);});});},
       patch:function(p){ref.update(p);},
-      add:function(c,o){ref.collection(c).add(o);},
+      add:function(c,o){var r=ref.collection(c).doc();r.set(o);return r.id;},
       del:function(c,id){ref.collection(c).doc(id).delete();}};
   }
   function begin(s){store=s;store.start(onData);}
@@ -304,10 +357,9 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     for(var i=0;i<7;i++){
       var d=new Date(Date.now()-i*864e5),L=D.logs.filter(function(l){return day(l.t)===d.toDateString();});if(!L.length)continue;
       var f=L.filter(function(l){return l.k==='feed';}).length,
-          w=L.filter(function(l){return l.k==='diaper'&&l.v!=='Dirty';}).length,
-          y=L.filter(function(l){return l.k==='diaper'&&l.v!=='Wet';}).length,
+          dp=L.filter(function(l){return l.k==='diaper';}).length,
           s=L.filter(function(l){return l.k==='sleep';}).reduce(function(a,l){return a+l.ms;},0);
-      out.push(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+': '+f+' feeds, '+w+' wet and '+y+' dirty diapers, sleep logged '+dur(s));
+      out.push(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+': '+f+' feeds, '+dp+' diapers, sleep logged '+dur(s));
     }
     if(out.length===1)out.push('Nothing logged yet.');
     var up=D.visits.filter(function(v){return v.t>Date.now();}).sort(function(a,b){return a.t-b.t;});
@@ -325,12 +377,19 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     $('nD').textContent=today.filter(function(l){return l.k==='diaper';}).length;
     $('nS').textContent=dur(today.filter(function(l){return l.k==='sleep';}).reduce(function(a,l){return a+l.ms;},0));
     var lf=D.logs.filter(function(l){return l.k==='feed';}).sort(function(a,b){return b.t-a.t;})[0];
-    $('last').textContent=lf?'Last feed: '+ago(lf.t):'';
+    var ld=D.logs.filter(function(l){return l.k==='diaper';}).sort(function(a,b){return b.t-a.t;})[0];
+    var lsl=D.logs.filter(function(l){return l.k==='sleep';}).sort(function(a,b){return (b.t+b.ms)-(a.t+a.ms);})[0];
+    var parts=[];
+    if(lf)parts.push('Last feed: '+ago(lf.t));
+    if(ld)parts.push('Last diaper: '+ago(ld.t));
+    if(lsl&&!d.sleepStart)parts.push('Awake for '+dur(Date.now()-(lsl.t+lsl.ms)));
+    $('last').textContent=parts.length?parts.join('  \u2022  '):'Tap a button below to log your first feed, diaper or sleep.';
+    var tip=dayTip();$('dayTip').hidden=!tip;if(tip){$('dtH').textContent=tip[0];$('dtB').textContent=tip[1];}
     $('bS').firstChild.nodeValue=d.sleepStart?'Wake up':'Start sleep';
     $('sSub').textContent=d.sleepStart?'Sleeping since '+fmtT(d.sleepStart)+' ('+dur(Date.now()-d.sleepStart)+')':'tap when baby falls asleep';
     var ul=$('list');ul.innerHTML='';
     today.forEach(function(l){
-      var li=el('li'),dv=el('div',null,l.k==='feed'?'Feed':l.k==='sleep'?'Sleep: '+dur(l.ms):'Diaper: '+l.v);
+      var li=el('li'),dv=el('div',null,l.k==='feed'?'Feed':l.k==='sleep'?'Sleep: '+dur(l.ms):'Diaper'+(l.v?': '+l.v:''));
       dv.appendChild(el('small',null,fmtT(l.t)));
       var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete entry');x.onclick=function(){store.del('logs',l.id);};
       li.appendChild(dv);li.appendChild(x);ul.appendChild(li);
@@ -349,6 +408,7 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
         if(n.by===me.uid){var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete note');x.onclick=function(){store.del('notes',n.id);};li.appendChild(x);}
         nl.appendChild(li);
       });
+      if(!D.notes.length){var en=el('li',null,'No notes yet. Leave your partner a kind word or a photo.');en.style.color='var(--mute)';nl.appendChild(en);}
       var du=$('duty');du.innerHTML='';
       mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),((d.names||{})[u]||'Parent')+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});};du.appendChild(c);});
     }
@@ -359,22 +419,29 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
       var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete visit');x.onclick=function(){store.del('visits',v.id);};
       li.appendChild(dv);li.appendChild(x);vl.appendChild(li);
     });
+    if(!D.visits.length){var ev=el('li',null,'No visits yet. Add the next check-up so it is not forgotten.');ev.style.color='var(--mute)';vl.appendChild(ev);}
     var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.checked=!!ck[c.dataset.c];});
     $('sumTxt').value=summary();
     $('foot').innerHTML='';
-    if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
+    if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var cc=el('button',null,'Copy code');cc.onclick=function(){try{navigator.clipboard.writeText(fid);}catch(e){}cc.textContent='Copied';};$('foot').appendChild(cc);var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
     else{$('foot').appendChild(el('span',null,'Everything stays on this device. Sharing between parents needs a free Firebase project (see setup steps).  '));var er=el('button',null,'Erase all data');er.onclick=function(){if(er.dataset.s){localStorage.removeItem('littlelog.local');location.reload();}else{er.dataset.s=1;er.textContent='Tap again to erase everything';}};$('foot').appendChild(er);}
+    var hg=el('button',null,'How to use this app');hg.onclick=openGuide;$('foot').appendChild(hg);
+    if(cur==='app'&&!guideSeen()&&$('guide').hidden)openGuide();
   }
 
   $('wChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;offset=+c.dataset.v;Array.prototype.forEach.call($('wChips').children,function(x){x.classList.toggle('sel',x===c);});};
-  $('bF').onclick=function(){store.add('logs',{k:'feed',t:when()});};
-  $('bD').onclick=function(){$('shD').hidden=!$('shD').hidden;};
-  $('dChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;store.add('logs',{k:'diaper',t:when(),v:c.dataset.v});$('shD').hidden=true;};
+  var toastT;
+  function toast(m,undo){var t=$('toast');t.innerHTML='';t.appendChild(el('span',null,m));
+    if(undo){var u=el('button',null,'Undo');u.onclick=function(){undo();t.hidden=true;};t.appendChild(u);}
+    t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},undo?5000:2500);}
+  function logIt(kind,label){var id=store.add('logs',{k:kind,t:when()});toast('Logged: '+label,function(){store.del('logs',id);});}
+  $('bF').onclick=function(){logIt('feed','Feed');};
+  $('bD').onclick=function(){logIt('diaper','Diaper');};
   $('bS').onclick=function(){
     var s=D.doc.sleepStart;
-    if(s){store.add('logs',{k:'sleep',t:s,ms:Math.max(0,Date.now()-s)});store.patch({sleepStart:null});}
-    else store.patch({sleepStart:when()});
+    if(s){var ms=Math.max(0,Date.now()-s);store.add('logs',{k:'sleep',t:s,ms:ms});store.patch({sleepStart:null});toast('Woke up. Slept '+dur(ms));}
+    else{store.patch({sleepStart:when()});toast('Sleep started');}
   };
   $('undo').onclick=function(){var l=D.logs.slice().sort(function(a,b){return b.t-a.t;})[0];if(l)store.del('logs',l.id);};
   $('vAdd').onclick=function(){
@@ -395,6 +462,35 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
     store.add('notes',n);$('nText').value='';$('nPhoto').value='';photo=null;
   };
   $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
+  /* ---------- first-time guide ---------- */
+  var gi=0,steps=[
+    {t:'Welcome to Little Log',p:'A simple way to keep track of your baby\'s days, so you do not have to remember it all at 3 in the morning. Everything is one tap.'},
+    {t:'Log in one tap',p:'Tap Feed after each feed and Diaper at each change. For sleep, tap Start sleep when baby drops off and Wake up when they wake.'},
+    {t:'Forgot to tap, or tapped by mistake?',p:'Before you tap, choose "15 min ago" or "30 min ago" under "It happened". Tapped the wrong button? Press Undo on the message that appears, or Undo last in the list.'},
+    {t:'You matter too',p:function(){return (store&&store.mode==='fb'?'Your partner can join with the family code at the bottom of the page, and you can leave each other notes. ':'Everything stays on this device. ')+'Tick off the small daily check-in for yourself, and open "When to call the doctor" any time you are unsure. You can reopen this guide from the bottom of the page.';}}
+  ];
+  function GK(){return 'littlelog.guide.'+me.uid;}
+  function guideSeen(){try{return !!localStorage.getItem(GK());}catch(e){return true;}}
+  function drawGuide(){var st=steps[gi];$('gT').textContent=st.t;$('gP').textContent=typeof st.p==='function'?st.p():st.p;
+    var dd=$('gD');dd.innerHTML='';steps.forEach(function(x,i){dd.appendChild(el('span',i===gi?'dot on':'dot'));});
+    $('gNext').textContent=gi===steps.length-1?'Got it':'Next';$('gSkip').hidden=gi===steps.length-1;}
+  function openGuide(){gi=0;drawGuide();$('guide').hidden=false;$('gNext').focus();}
+  function closeGuide(){$('guide').hidden=true;try{localStorage.setItem(GK(),'1');}catch(e){}}
+  $('gNext').onclick=function(){if(gi<steps.length-1){gi++;drawGuide();}else closeGuide();};
+  $('gSkip').onclick=closeGuide;
+
+  /* ---------- a small tip that changes as baby grows ---------- */
+  function dayTip(){
+    var b=baby();if(!b.dob)return null;
+    var d=Math.max(0,Math.floor((Date.now()-new Date(b.dob).getTime())/864e5));
+    if(d<2)return ['Days 0 to 1','Long sleepy stretches and tiny feeds are normal. Skin-to-skin contact helps with feeding and calming. Rest when you can.'];
+    if(d<4)return ['Days 2 to 3','Baby may want to feed very often. Feed whenever you see hunger cues like rooting or hands to mouth. The first poops are dark and sticky, and that is normal.'];
+    if(d<7)return ['Days 4 to 6','Poop usually turns greener, then yellow, and wet diapers go up. If you see far fewer wet diapers than expected, tell your doctor.'];
+    if(d<14)return ['Week 2','Many babies are back to their birth weight by about 2 weeks, and your doctor will check. Fussy evenings and back-to-back feeds are common.'];
+    if(d<28)return ['Weeks 3 to 4','Growth spurts can mean a few days of extra hunger. Accept help with meals and chores, and sleep when someone else can watch baby.'];
+    if(d<60)return ['Month 2','First social smiles often appear around 6 weeks. Keep up with check-ups and vaccines as your doctor advises.'];
+    return ['Keep going','Routines start to appear slowly, and there is no single right schedule. You are doing better than you think.'];
+  }
   setInterval(function(){if(cur==='app'){age();render();}},30000);
 
   if(FIREBASE_CONFIG){initFb();}else{begin(LocalStore());}
