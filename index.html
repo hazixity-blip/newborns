@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Log: a gentle helper for new parents</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f7;--card:#fff;--ink:#232846;--mute:#6a7090;--line:#dde0ee;--feed:#3b78b0;--sleep:#6a5aa8;--diaper:#c98a1f;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#161a2e;--card:#20253f;--ink:#eceefa;--mute:#9aa0c4;--line:#323859;--feed:#6fa8dc;--sleep:#a597e0;--diaper:#e6b04e}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;font-weight:800;margin:0 0 6px;line-height:1.25}
+.sub{color:var(--mute);margin:4px 0 16px}
+input,select{font:inherit;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;margin:5px 0}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{margin-top:8px;border:0;border-radius:12px;padding:12px 20px;background:var(--ink);color:var(--card);font:inherit;font-weight:800;cursor:pointer}
+.btn.quiet{background:none;color:var(--mute);text-decoration:underline;padding:10px 0}
+.err{color:#c0392b;font-weight:600;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.age{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
+.age div{background:var(--card);border-radius:var(--r);padding:14px 6px;text-align:center}
+.age b{display:block;font-size:2.2rem;font-weight:800;line-height:1.1}
+.age span{font-size:.8rem;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px}
+.sum div{background:var(--card);border-radius:var(--r);padding:12px;text-align:center}
+.sum b{display:block;font-size:1.35rem;font-weight:800}
+.sum span{font-size:.8rem;color:var(--mute)}
+.last{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+.when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--mute);font-size:.9rem}
+.acts{display:grid;gap:12px}
+.act{border:0;border-radius:var(--r);padding:20px;font:inherit;font-weight:800;font-size:1.2rem;color:#fff;text-align:left;cursor:pointer;min-height:68px}
+.act small{display:block;font-weight:600;opacity:.9;font-size:.85rem}
+.f{background:var(--feed)}.s{background:var(--sleep)}.d{background:var(--diaper)}
+@media (prefers-color-scheme:dark){.act{color:#14172a}}
+.sheet{background:var(--card);border-radius:var(--r);padding:12px 16px;margin-top:12px}
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-top:16px}
+.card h2{font-size:1.05rem;margin:0 0 4px}
+.card p{margin:4px 0;color:var(--mute);font-size:.92rem}
+.checks label{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600}
+.checks input{width:22px;height:22px;accent-color:var(--sleep);margin:0}
+details{margin-top:16px;background:var(--card);border-radius:var(--r);padding:12px 16px}
+summary{font-weight:800;cursor:pointer}
+.tips{margin:10px 0 0;padding-left:18px}
+textarea{width:100%;height:150px;margin-top:10px;font:inherit;font-size:.85rem;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+h3{font-size:1.05rem;margin:24px 0 8px;display:flex;justify-content:space-between;align-items:center}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.card ul.log li{background:var(--bg)}
+ul.log small{color:var(--mute);display:block}
+ul.log button.x{background:none;border:0;color:var(--mute);font-size:1.3rem;cursor:pointer;padding:4px 8px}
+ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.empty{color:var(--mute)}
+.foot{margin-top:26px;font-size:.8rem;color:var(--mute)}
+.foot button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin-right:10px}
+</style>
+</head>
+<body>
+<main>
+
+<section id="auth" hidden>
+  <h1>Little Log</h1>
+  <p class="sub">Each parent gets their own account, so you can send each other notes and photos.</p>
+  <input id="aName" placeholder="Your name (for new accounts)" autocomplete="name" maxlength="20">
+  <input id="aMail" type="email" placeholder="Email" autocomplete="email">
+  <input id="aPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+  <p class="err" id="aErr"></p>
+  <button class="btn" id="aIn">Sign in</button> <button class="btn quiet" id="aUp">Create account</button>
+</section>
+
+<section id="family" hidden>
+  <h1>Your family space</h1>
+  <p class="sub">One of you creates it and shares the code. The other joins with that code.</p>
+  <button class="btn" id="fNew">Create our family space</button>
+  <p class="sub" style="margin-top:22px">Already have a code from your partner?</p>
+  <input id="fCode" placeholder="Enter code" maxlength="8" style="text-transform:uppercase">
+  <button class="btn" id="fJoin">Join</button>
+  <p class="err" id="fErr"></p>
+</section>
+
+<section id="welcome" hidden>
+  <h1>Congratulations on bringing a new life into the world.</h1>
+  <p class="sub">Tell us about your little one. Everything here is optional.</p>
+  <label>Baby's name <input id="wName" maxlength="30" placeholder="Name"></label>
+  <p style="margin:12px 0 0;font-weight:600">Gender</p>
+  <div class="chips" id="wGender">
+    <button class="chip" data-v="Girl">Girl</button><button class="chip" data-v="Boy">Boy</button><button class="chip" data-v="">Prefer not to say</button>
+  </div>
+  <label>Date and time of birth <input id="wDob" type="datetime-local"></label>
+  <button class="btn" id="wGo">Continue</button> <button class="btn quiet" id="wSkip">Skip for now</button>
+</section>
+
+<section id="app" hidden>
+  <div class="top"><div><h1 id="title">Your baby</h1><p class="sub" id="sub" style="margin:0"></p></div><button class="btn quiet" id="edit">Edit details</button></div>
+  <div class="age" id="age" aria-label="Baby's age"><div><b id="aD">0</b><span>days</span></div><div><b id="aH">0</b><span>hours</span></div><div><b id="aM">0</b><span>minutes</span></div></div>
+  <button class="btn" id="addDob" hidden>Add birth date and time</button>
+
+  <div class="sum" aria-live="polite">
+    <div><b id="nF">0</b><span>feeds today</span></div>
+    <div><b id="nS">0h 0m</b><span>sleep today</span></div>
+    <div><b id="nD">0</b><span>diapers today</span></div>
+  </div>
+  <p class="last" id="last"></p>
+
+  <div class="when" role="group" aria-label="When did it happen">
+    <span>It happened:</span>
+    <div class="chips" id="wChips">
+      <button class="chip sel" data-v="0">Just now</button><button class="chip" data-v="15">15 min ago</button><button class="chip" data-v="30">30 min ago</button><button class="chip" data-v="60">1 hour ago</button>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="act f" id="bF">Feed<small>one tap</small></button>
+    <button class="act s" id="bS">Start sleep<small id="sSub">tap when baby falls asleep</small></button>
+    <button class="act d" id="bD">Diaper<small>wet, dirty or both</small></button>
+  </div>
+  <section class="sheet" id="shD" hidden>
+    <div class="chips" id="dChips"><button class="chip" data-v="Wet">Wet</button><button class="chip" data-v="Dirty">Dirty</button><button class="chip" data-v="Wet and dirty">Both</button></div>
+  </section>
+
+  <section class="card" id="notesCard" hidden>
+    <h2>Notes for each other</h2>
+    <p>A kind word, a photo, a little hello from the day.</p>
+    <input id="nText" placeholder="Write something sweet" maxlength="300">
+    <div class="chips"><input id="nPhoto" type="file" accept="image/*" style="width:auto;border:0;padding:6px 0;margin:0"><button class="btn" id="nSend" style="margin:0">Send</button></div>
+    <ul class="log" id="notes" style="margin-top:10px"></ul>
+  </section>
+
+  <section class="card" id="dutyCard" hidden>
+    <h2>Who's on baby duty?</h2>
+    <p>Take turns so each of you gets a real stretch of rest.</p>
+    <div class="chips" id="duty"></div>
+  </section>
+
+  <section class="card checks">
+    <h2>Look after yourself too</h2>
+    <p>A tiny daily check-in, just for you. Resets every morning.</p>
+    <label><input type="checkbox" data-c="water"> Had some water</label>
+    <label><input type="checkbox" data-c="food"> Ate something real</label>
+    <label><input type="checkbox" data-c="rest"> Got a little rest</label>
+    <label><input type="checkbox" data-c="meds"> Took any medicine or vitamins as advised</label>
+    <label><input type="checkbox" data-c="out"> Fresh air or a stretch</label>
+    <label><input type="checkbox" data-c="ask"> Asked someone for help or a kind word</label>
+  </section>
+
+  <section class="card">
+    <h2>Doctor visits</h2>
+    <p>For baby or for mom. Add the next one so it isn't forgotten.</p>
+    <input id="vWhen" type="datetime-local" aria-label="Visit date and time">
+    <select id="vWho" aria-label="Who is the visit for"><option>Baby</option><option>Mom</option></select>
+    <input id="vNote" placeholder="Reason or questions to ask" maxlength="200">
+    <button class="btn" id="vAdd" style="margin-top:4px">Add visit</button>
+    <ul class="log" id="visits" style="margin-top:10px"></ul>
+  </section>
+
+  <details><summary>Good to know</summary>
+    <ul class="tips">
+      <li>Newborns feed often, wake at night and sleep in short stretches. That is normal and it does get easier.</li>
+      <li>Safe sleep: baby on their back, on a firm flat surface, with nothing else in the crib.</li>
+      <li>Wet diapers usually build up to about 6 or more a day by the end of the first week. Your pediatrician can tell you what to expect for your baby.</li>
+      <li>Fever of 38 °C (100.4 °F) or higher in a baby under 3 months: call the doctor right away.</li>
+      <li>Feeling very low, anxious or hopeless for more than about two weeks after birth is common and treatable. Please tell a doctor or someone you trust.</li>
+      <li>If you feel overwhelmed, put baby down safely and step away for a minute.</li>
+    </ul>
+    <p style="color:var(--mute);font-size:.8rem">General information only, not medical advice. Always follow your own doctor's guidance.</p>
+  </details>
+
+  <details><summary>Summary for the doctor</summary>
+    <textarea id="sumTxt" readonly aria-label="Summary for the doctor"></textarea>
+    <button class="btn" id="copy">Copy summary</button>
+  </details>
+
+  <h3>Today <button class="btn quiet" id="undo">Undo last</button></h3>
+  <ul class="log" id="list"></ul>
+  <p class="empty" id="empty">Nothing logged yet. Whenever you're ready.</p>
+
+  <p class="foot" id="foot"></p>
+</section>
+</main>
+
+<script>
+(function(){
+  // To share between two parents, paste your Firebase web app config here (see setup steps). Leave null for one-phone mode.
+  var FIREBASE_CONFIG = null;
+
+  var $=function(id){return document.getElementById(id);};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  var store=null, D={doc:{},logs:[],notes:[],visits:[]}, me={uid:'local',name:''}, offset=0, photo=null, editing=false, fid='', db=null, auth=null, cur='';
+  function show(id){cur=id;['auth','family','welcome','app'].forEach(function(s){$(s).hidden=s!==id;});}
+  function day(t){return new Date(t).toDateString();}
+  function fmtT(t){return new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
+  function fmtDT(t){return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+  function dur(ms){var m=Math.round(ms/60000);return Math.floor(m/60)+'h '+(m%60)+'m';}
+  function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago';}
+  function when(){return Date.now()-offset*60000;}
+  function baby(){return D.doc.baby||{};}
+
+  /* ---------- stores ---------- */
+  function LocalStore(){
+    var K='littlelog.local', cb;
+    try{var r=JSON.parse(localStorage.getItem(K));if(r)D=r;}catch(e){}
+    D.doc=D.doc||{};D.logs=D.logs||[];D.notes=[];D.visits=D.visits||[];
+    function persist(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}cb(D);}
+    return {mode:'local',
+      start:function(f){cb=f;cb(D);},
+      patch:function(p){Object.assign(D.doc,p);persist();},
+      add:function(c,o){o.id=Date.now()+Math.random().toString(36).slice(2,6);D[c].push(o);persist();},
+      del:function(c,id){D[c]=D[c].filter(function(x){return x.id!==id;});persist();}};
+  }
+  function FbStore(code){
+    var ref=db.collection('families').doc(code);
+    return {mode:'fb',
+      start:function(cb){
+        ref.onSnapshot(function(s){D.doc=s.data()||{};cb(D);},function(e){alert('Could not load your family space: '+e.message);});
+        ['logs','notes','visits'].forEach(function(c){
+          var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:20);
+          q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);});});},
+      patch:function(p){ref.update(p);},
+      add:function(c,o){ref.collection(c).add(o);},
+      del:function(c,id){ref.collection(c).doc(id).delete();}};
+  }
+  function begin(s){store=s;store.start(onData);}
+  function onData(){
+    var b=baby();
+    if(!b.done&&!editing){openWelcome();return;}
+    if(cur!=='app'&&!editing)show('app');
+    if(cur==='app')render();
+  }
+
+  /* ---------- Firebase boot ---------- */
+  function loadScript(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+  function initFb(){
+    var b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    loadScript(b+'app-compat.js').then(function(){return loadScript(b+'auth-compat.js');}).then(function(){return loadScript(b+'firestore-compat.js');}).then(function(){
+      firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+      auth.onAuthStateChanged(function(u){
+        if(!u){show('auth');return;}
+        me={uid:u.uid,name:u.displayName||u.email};
+        fid=localStorage.getItem('littlelog.fid.'+u.uid)||'';
+        fid?begin(FbStore(fid)):show('family');
+      });
+    }).catch(function(){show('auth');$('aErr').textContent='Could not load Firebase. Check your connection.';});
+  }
+  $('aIn').onclick=function(){$('aErr').textContent='';auth.signInWithEmailAndPassword($('aMail').value.trim(),$('aPass').value).catch(function(e){$('aErr').textContent=e.message;});};
+  $('aUp').onclick=function(){
+    $('aErr').textContent='';var n=$('aName').value.trim();
+    if(!n){$('aErr').textContent='Please enter your name first.';return;}
+    auth.createUserWithEmailAndPassword($('aMail').value.trim(),$('aPass').value).then(function(c){me.name=n;return c.user.updateProfile({displayName:n});}).catch(function(e){$('aErr').textContent=e.message;});
+  };
+  function enter(code){fid=code;localStorage.setItem('littlelog.fid.'+me.uid,code);begin(FbStore(code));}
+  $('fNew').onclick=function(){
+    var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<8;i++)c+=A[Math.floor(Math.random()*A.length)];
+    var names={};names[me.uid]=me.name;
+    db.collection('families').doc(c).set({members:[me.uid],names:names,baby:{},sleepStart:null,duty:me.uid,created:Date.now()}).then(function(){enter(c);}).catch(function(e){$('fErr').textContent=e.message;});
+  };
+  $('fJoin').onclick=function(){
+    var c=$('fCode').value.trim().toUpperCase(),ref=db.collection('families').doc(c),u={};$('fErr').textContent='';
+    if(!c)return;
+    ref.get().then(function(s){
+      if(!s.exists){$('fErr').textContent='No family space found with that code.';return;}
+      u.members=firebase.firestore.FieldValue.arrayUnion(me.uid);u['names.'+me.uid]=me.name;
+      return ref.update(u).then(function(){enter(c);});
+    }).catch(function(e){$('fErr').textContent=e.message;});
+  };
+
+  /* ---------- welcome ---------- */
+  var gender='';
+  function openWelcome(){
+    editing=true;var b=baby();
+    $('wName').value=b.name||'';gender=b.gender||'';$('wDob').value=b.dob||'';
+    Array.prototype.forEach.call($('wGender').children,function(c){c.classList.toggle('sel',c.dataset.v===gender&&(gender!==''||b.done));});
+    show('welcome');
+  }
+  $('wGender').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;gender=c.dataset.v;Array.prototype.forEach.call($('wGender').children,function(x){x.classList.toggle('sel',x===c);});};
+  function finishWelcome(skip){
+    var b=skip?Object.assign({},baby(),{done:true}):{name:$('wName').value.trim(),gender:gender,dob:$('wDob').value,done:true};
+    editing=false;store.patch({baby:b});show('app');
+  }
+  $('wGo').onclick=function(){finishWelcome(false);};
+  $('wSkip').onclick=function(){finishWelcome(true);};
+  $('edit').onclick=$('addDob').onclick=openWelcome;
+
+  /* ---------- app ---------- */
+  function age(){
+    var b=baby();$('age').hidden=!b.dob;$('addDob').hidden=!!b.dob;if(!b.dob)return;
+    var m=Math.max(0,Math.floor((Date.now()-new Date(b.dob).getTime())/6e4));
+    $('aD').textContent=Math.floor(m/1440);$('aH').textContent=Math.floor(m%1440/60);$('aM').textContent=m%60;
+  }
+  function ageText(){var b=baby();if(!b.dob)return '';var m=Math.max(0,Math.floor((Date.now()-new Date(b.dob).getTime())/6e4));return Math.floor(m/1440)+' days, '+Math.floor(m%1440/60)+' hours old';}
+  function summary(){
+    var b=baby(),out=['Summary for '+(b.name||'baby')+(b.dob?' ('+ageText()+')':'')+', last 7 days'];
+    for(var i=0;i<7;i++){
+      var d=new Date(Date.now()-i*864e5),L=D.logs.filter(function(l){return day(l.t)===d.toDateString();});if(!L.length)continue;
+      var f=L.filter(function(l){return l.k==='feed';}).length,
+          w=L.filter(function(l){return l.k==='diaper'&&l.v!=='Dirty';}).length,
+          y=L.filter(function(l){return l.k==='diaper'&&l.v!=='Wet';}).length,
+          s=L.filter(function(l){return l.k==='sleep';}).reduce(function(a,l){return a+l.ms;},0);
+      out.push(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+': '+f+' feeds, '+w+' wet and '+y+' dirty diapers, sleep logged '+dur(s));
+    }
+    if(out.length===1)out.push('Nothing logged yet.');
+    var up=D.visits.filter(function(v){return v.t>Date.now();}).sort(function(a,b){return a.t-b.t;});
+    if(up.length){out.push('Upcoming visits:');up.forEach(function(v){out.push(fmtDT(v.t)+' ('+v.who+'): '+(v.note||''));});}
+    return out.join('\n');
+  }
+  function checksKey(){return 'littlelog.checks.'+me.uid+'.'+day(Date.now());}
+  function render(){
+    var b=baby(),d=D.doc;
+    $('title').textContent=b.name||'Your little one';
+    $('sub').textContent=b.gender?'Baby '+b.gender.toLowerCase():'';
+    age();
+    var today=D.logs.filter(function(l){return day(l.t)===day(Date.now());}).sort(function(a,b){return b.t-a.t;});
+    $('nF').textContent=today.filter(function(l){return l.k==='feed';}).length;
+    $('nD').textContent=today.filter(function(l){return l.k==='diaper';}).length;
+    $('nS').textContent=dur(today.filter(function(l){return l.k==='sleep';}).reduce(function(a,l){return a+l.ms;},0));
+    var lf=D.logs.filter(function(l){return l.k==='feed';}).sort(function(a,b){return b.t-a.t;})[0];
+    $('last').textContent=lf?'Last feed: '+ago(lf.t):'';
+    $('bS').firstChild.nodeValue=d.sleepStart?'Wake up':'Start sleep';
+    $('sSub').textContent=d.sleepStart?'Sleeping since '+fmtT(d.sleepStart)+' ('+dur(Date.now()-d.sleepStart)+')':'tap when baby falls asleep';
+    var ul=$('list');ul.innerHTML='';
+    today.forEach(function(l){
+      var li=el('li'),dv=el('div',null,l.k==='feed'?'Feed':l.k==='sleep'?'Sleep: '+dur(l.ms):'Diaper: '+l.v);
+      dv.appendChild(el('small',null,fmtT(l.t)));
+      var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete entry');x.onclick=function(){store.del('logs',l.id);};
+      li.appendChild(dv);li.appendChild(x);ul.appendChild(li);
+    });
+    $('empty').hidden=today.length>0;$('undo').hidden=!D.logs.length;
+
+    var shared=store.mode==='fb',mem=d.members||[];
+    $('notesCard').hidden=!shared;$('dutyCard').hidden=!(shared&&mem.length>1);
+    if(shared){
+      var nl=$('notes');nl.innerHTML='';
+      D.notes.slice().sort(function(a,b){return b.t-a.t;}).forEach(function(n){
+        var li=el('li'),dv=el('div');dv.style.width='100%';
+        dv.appendChild(el('div',null,n.text||''));dv.appendChild(el('small',null,(n.name||'Someone')+' \u2022 '+fmtDT(n.t)));
+        if(n.photo){var im=el('img');im.src=n.photo;im.alt='Shared photo';dv.appendChild(im);}
+        li.appendChild(dv);
+        if(n.by===me.uid){var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete note');x.onclick=function(){store.del('notes',n.id);};li.appendChild(x);}
+        nl.appendChild(li);
+      });
+      var du=$('duty');du.innerHTML='';
+      mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),((d.names||{})[u]||'Parent')+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});};du.appendChild(c);});
+    }
+    var vl=$('visits');vl.innerHTML='';var now=Date.now();
+    var up=D.visits.filter(function(v){return v.t>=now;}).sort(function(a,b){return a.t-b.t;}),past=D.visits.filter(function(v){return v.t<now;}).sort(function(a,b){return b.t-a.t;});
+    up.concat(past).forEach(function(v){
+      var li=el('li'),dv=el('div',null,(v.t>=now?'Upcoming: ':'')+v.who+(v.note?' \u2013 '+v.note:''));dv.appendChild(el('small',null,fmtDT(v.t)));
+      var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete visit');x.onclick=function(){store.del('visits',v.id);};
+      li.appendChild(dv);li.appendChild(x);vl.appendChild(li);
+    });
+    var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.checked=!!ck[c.dataset.c];});
+    $('sumTxt').value=summary();
+    $('foot').innerHTML='';
+    if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
+    else{$('foot').appendChild(el('span',null,'Everything stays on this device. Sharing between parents needs a free Firebase project (see setup steps).  '));var er=el('button',null,'Erase all data');er.onclick=function(){if(er.dataset.s){localStorage.removeItem('littlelog.local');location.reload();}else{er.dataset.s=1;er.textContent='Tap again to erase everything';}};$('foot').appendChild(er);}
+  }
+
+  $('wChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;offset=+c.dataset.v;Array.prototype.forEach.call($('wChips').children,function(x){x.classList.toggle('sel',x===c);});};
+  $('bF').onclick=function(){store.add('logs',{k:'feed',t:when()});};
+  $('bD').onclick=function(){$('shD').hidden=!$('shD').hidden;};
+  $('dChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;store.add('logs',{k:'diaper',t:when(),v:c.dataset.v});$('shD').hidden=true;};
+  $('bS').onclick=function(){
+    var s=D.doc.sleepStart;
+    if(s){store.add('logs',{k:'sleep',t:s,ms:Math.max(0,Date.now()-s)});store.patch({sleepStart:null});}
+    else store.patch({sleepStart:when()});
+  };
+  $('undo').onclick=function(){var l=D.logs.slice().sort(function(a,b){return b.t-a.t;})[0];if(l)store.del('logs',l.id);};
+  $('vAdd').onclick=function(){
+    var v=$('vWhen').value;if(!v)return;
+    store.add('visits',{t:new Date(v).getTime(),who:$('vWho').value,note:$('vNote').value.trim()});$('vWhen').value='';$('vNote').value='';
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.onchange=function(){
+    var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}ck[c.dataset.c]=c.checked;try{localStorage.setItem(checksKey(),JSON.stringify(ck));}catch(e){}};});
+  $('nPhoto').onchange=function(){
+    var f=this.files[0];if(!f){photo=null;return;}
+    var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){
+      var s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',0.6);};i.src=r.result;};r.readAsDataURL(f);
+  };
+  $('nSend').onclick=function(){
+    var t=$('nText').value.trim();if(!t&&!photo)return;
+    var n={t:Date.now(),by:me.uid,name:me.name,text:t};if(photo)n.photo=photo;
+    store.add('notes',n);$('nText').value='';$('nPhoto').value='';photo=null;
+  };
+  $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
+  setInterval(function(){if(cur==='app'){age();render();}},30000);
+
+  if(FIREBASE_CONFIG){initFb();}else{begin(LocalStore());}
+})();
+</script>
+</body>
+</html>
