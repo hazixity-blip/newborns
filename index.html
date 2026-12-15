@@ -185,7 +185,15 @@ ul.log img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 <script>
 (function(){
   // To share between two parents, paste your Firebase web app config here (see setup steps). Leave null for one-phone mode.
-  var FIREBASE_CONFIG = null;
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCWsVa4FHAO_DpaPj9XycZQyJO3kuHZe0Y",
+    authDomain: "newborns.firebaseapp.com",
+    projectId: "newborns",
+    storageBucket: "newborns.firebasestorage.app",
+    messagingSenderId: "48954796189",
+    appId: "1:48954796189:web:8af0f948b983c619804c74",
+    measurementId: "G-S13BE33FSE"
+  };
 
   var $=function(id){return document.getElementById(id);};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
