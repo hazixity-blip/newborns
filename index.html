@@ -128,6 +128,8 @@ ul.log li.new{border-left:5px solid var(--accent)}
 .sw:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:10px}
 .drawer .foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:.88rem;margin:0}
 .drawer .foot button{margin:0;font-size:.95rem}
+.inst ol{margin:8px 0;padding-left:22px}.inst li{margin:6px 0}
+#upd{position:fixed;left:0;right:0;top:0;z-index:100;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:var(--accent);color:var(--acttext);font-weight:700;text-align:center}#upd[hidden]{display:none}#upd button{border:2px solid var(--acttext);background:transparent;color:var(--acttext);border-radius:999px;padding:6px 16px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -154,8 +156,12 @@ ul.log li.new{border-left:5px solid var(--accent)}
 </section>
 
 <section id="welcome" hidden>
-  <h1>Congratulations on bringing a new life into the world.</h1>
-  <p class="sub">Tell us about your little one. Everything here is optional.</p>
+  <h1 id="wH">Congratulations on bringing a new life into the world.</h1>
+  <p class="sub">Tell us about you and your little one. Everything here is optional.</p>
+  <p style="margin:12px 0 0;font-weight:600">I am the baby's</p>
+  <div class="chips" id="wRole">
+    <button class="chip" data-v="mom">Mom</button><button class="chip" data-v="dad">Dad</button><button class="chip" data-v="other">Another caregiver</button>
+  </div>
   <label>Baby's name <input id="wName" maxlength="30" placeholder="Name"></label>
   <p style="margin:12px 0 0;font-weight:600">Gender</p>
   <div class="chips" id="wGender">
@@ -183,12 +189,14 @@ ul.log li.new{border-left:5px solid var(--accent)}
   <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="grow"><h2>Menu</h2><button class="btn quiet" id="dClose" style="margin:0">Close</button></div>
     <h4>Baby</h4>
-    <button class="btn" id="edit">Edit baby details</button>
+    <button class="btn" id="edit">Edit baby and parent details</button>
     <h4>Colour theme</h4>
     <div class="sws" id="sws"></div>
     <p class="note">Pick any colour you like. It only changes how the app looks on this phone, so each of you can choose your own.</p>
     <h4>Appearance</h4>
     <div class="chips" id="modeChips"><button class="chip" data-v="auto">Auto</button><button class="chip" data-v="light">Light</button><button class="chip" data-v="dark">Dark</button></div>
+    <h4>Install on your phone</h4>
+    <div class="inst" id="inst"></div>
     <h4>Account and help</h4>
     <div class="foot" id="foot"></div>
   </aside>
@@ -204,6 +212,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   </div>
   <p class="last" id="last"></p>
   <section class="tipcard" id="dayTip" hidden><b id="dtH"></b><span id="dtB"></span></section>
+  <section class="tipcard" id="roleTip" hidden><b id="rtH"></b><span id="rtB"></span></section>
 
   <div class="when" role="group" aria-label="When did it happen">
     <span>It happened:</span>
@@ -347,6 +356,11 @@ ul.log li.new{border-left:5px solid var(--accent)}
   function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago';}
   function when(){return Date.now()-offset*60000;}
   function baby(){return D.doc.baby||{};}
+  var RL={mom:'Mom',dad:'Dad',other:'Caregiver'};
+  function myRole(){return (D.doc.roles||{})[me.uid]||'';}
+  function roleSkipKey(){return 'littlelog.rolesk.'+me.uid;}
+  function roleSkipped(){try{return !!localStorage.getItem(roleSkipKey());}catch(e){return true;}}
+  function nameOf(u){var n=(D.doc.names||{})[u]||(u===me.uid&&me.name)||'Parent',r=(D.doc.roles||{})[u];return r==='mom'||r==='dad'?n+' ('+RL[r]+')':n;}
 
   /* ---------- stores ---------- */
   function LocalStore(){
@@ -375,7 +389,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   function begin(s){store=s;store.start(onData);}
   function onData(){
     var b=baby();
-    if(!b.done&&!editing){openWelcome();return;}
+    if((!b.done||(!myRole()&&!roleSkipped()))&&!editing){openWelcome();return;}
     if(cur!=='app'&&!editing)show('app');
     if(cur==='app')render();
   }
@@ -417,17 +431,23 @@ ul.log li.new{border-left:5px solid var(--accent)}
   };
 
   /* ---------- welcome ---------- */
-  var gender='';
+  var gender='',role='';
   function openWelcome(){
     closeDrawer(true);editing=true;var b=baby();
-    $('wName').value=b.name||'';gender=b.gender||'';$('wDob').value=b.dob||'';
+    $('wName').value=b.name||'';gender=b.gender||'';role=myRole();$('wDob').value=b.dob||'';
+    $('wH').textContent=b.done?'A little about you':'Congratulations on bringing a new life into the world.';
+    Array.prototype.forEach.call($('wRole').children,function(c){c.classList.toggle('sel',c.dataset.v===role);});
     Array.prototype.forEach.call($('wGender').children,function(c){c.classList.toggle('sel',c.dataset.v===gender&&(gender!==''||b.done));});
     show('welcome');
   }
+  $('wRole').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;role=c.dataset.v;Array.prototype.forEach.call($('wRole').children,function(x){x.classList.toggle('sel',x===c);});};
   $('wGender').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;gender=c.dataset.v;Array.prototype.forEach.call($('wGender').children,function(x){x.classList.toggle('sel',x===c);});};
   function finishWelcome(skip){
     var b=skip?Object.assign({},baby(),{done:true}):{name:$('wName').value.trim(),gender:gender,dob:$('wDob').value,done:true};
-    editing=false;store.patch({baby:b});if(!skip)notify('updated baby details');show('app');
+    var p={baby:b};
+    if(role){if(store.mode==='fb')p['roles.'+me.uid]=role;else{var rr=Object.assign({},D.doc.roles||{});rr[me.uid]=role;p.roles=rr;}}
+    else{try{localStorage.setItem(roleSkipKey(),'1');}catch(e){}}
+    editing=false;store.patch(p);if(!skip)notify('updated baby details');show('app');
   }
   $('wGo').onclick=function(){finishWelcome(false);};
   $('wSkip').onclick=function(){finishWelcome(true);};
@@ -480,7 +500,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   function markSeen(){try{localStorage.setItem(seenKey(),String(Date.now()));}catch(e){}}
   function notify(text){
     if(!store||store.mode!=='fb')return;
-    store.add('activity',{t:Date.now(),by:me.uid,name:(D.doc.names||{})[me.uid]||me.name||'Your partner',text:text});
+    store.add('activity',{t:Date.now(),by:me.uid,name:nameOf(me.uid),text:text});
   }
   function renderAct(){
     if(!store||store.mode!=='fb')return;
@@ -531,7 +551,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   function render(){
     var b=baby(),d=D.doc;
     $('title').textContent=b.name||'Your little one';
-    $('sub').textContent=b.gender?'Baby '+b.gender.toLowerCase():'';
+    $('sub').textContent=[b.gender?'Baby '+b.gender.toLowerCase():'',myRole()==='mom'?'Hi, Mom':myRole()==='dad'?'Hi, Dad':''].filter(Boolean).join('  \u2022  ');
     age();
     var today=D.logs.filter(function(l){return day(l.t)===day(Date.now());}).sort(function(a,b){return b.t-a.t;});
     $('nF').textContent=today.filter(function(l){return l.k==='feed';}).length;
@@ -546,6 +566,8 @@ ul.log li.new{border-left:5px solid var(--accent)}
     if(lsl&&!d.sleepStart)parts.push('Awake for '+dur(Date.now()-(lsl.t+lsl.ms)));
     $('last').textContent=parts.length?parts.join('  \u2022  '):'Tap a button below to log your first feed, diaper or sleep.';
     var tip=dayTip();$('dayTip').hidden=!tip;if(tip){$('dtH').textContent=tip[0];$('dtB').textContent=tip[1];}
+    var rt=roleTip();$('roleTip').hidden=!rt;if(rt){$('rtH').textContent=(myRole()==='mom'?'For you, Mom: ':myRole()==='dad'?'For you, Dad: ':'')+rt[0];$('rtB').textContent=rt[1];}
+    renderInstall();
     $('bS').firstChild.nodeValue=d.sleepStart?'Wake up':'Start sleep';
     $('sSub').textContent=d.sleepStart?'Sleeping since '+fmtT(d.sleepStart)+' ('+dur(Date.now()-d.sleepStart)+')':'tap when baby falls asleep';
     var ul=$('list');ul.innerHTML='';
@@ -573,7 +595,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
       });
       if(!D.notes.length){var en=el('li',null,'No notes yet. Leave your partner a kind word or a photo.');en.style.color='var(--mute)';nl.appendChild(en);}
       var du=$('duty');du.innerHTML='';
-      mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),((d.names||{})[u]||'Parent')+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});notify(u===me.uid?'took over baby duty':'handed baby duty to '+((d.names||{})[u]||'your partner'));};du.appendChild(c);});
+      mem.forEach(function(u){var c=el('button','chip'+(d.duty===u?' sel':''),nameOf(u)+(d.duty===u?' (on duty)':''));c.onclick=function(){store.patch({duty:u});notify(u===me.uid?'took over baby duty':'handed baby duty to '+((d.names||{})[u]||'your partner'));};du.appendChild(c);});
     }
     var vl=$('visits');vl.innerHTML='';var now=Date.now();
     var up=D.visits.filter(function(v){return v.t>=now;}).sort(function(a,b){return a.t-b.t;}),past=D.visits.filter(function(v){return v.t<now;}).sort(function(a,b){return b.t-a.t;});
@@ -622,7 +644,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   };
   $('nSend').onclick=function(){
     var t=$('nText').value.trim();if(!t&&!photo)return;
-    var n={t:Date.now(),by:me.uid,name:me.name,text:t};if(photo)n.photo=photo;
+    var n={t:Date.now(),by:me.uid,name:nameOf(me.uid),text:t};if(photo)n.photo=photo;
     store.add('notes',n);notify(photo?'shared a note with a photo':'sent a note');$('nText').value='';$('nPhoto').value='';photo=null;
   };
   $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
@@ -632,6 +654,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     {t:'Log in one tap',p:'Tap Feed after each feed and Diaper at each change. For sleep, tap Start sleep when baby drops off and Wake up when they wake.'},
     {t:'Forgot to tap, or tapped by mistake?',p:'Before you tap, choose "15 min ago" or "30 min ago" under "It happened". Tapped the wrong button? Press Undo on the message that appears, or Undo last in the list.'},
     {t:'You matter too',p:function(){return (store&&store.mode==='fb'?'Your partner can join with the family code in the menu (top left). The bell at the top shows what your partner has logged, and you can leave each other notes in the Together tab. ':'Everything stays on this device. ')+'Tick off the small daily check-in for yourself, and open "When to call the doctor" any time you are unsure. You can reopen this guide from the menu (the three lines at the top left).';}}
+    ,{t:'Put it on your home screen',p:function(){return installText();}}
   ];
   function GK(){return 'littlelog.guide.'+me.uid;}
   function guideSeen(){try{return !!localStorage.getItem(GK());}catch(e){return true;}}
@@ -655,11 +678,62 @@ ul.log li.new{border-left:5px solid var(--accent)}
     if(d<60)return ['Month 2','First social smiles often appear around 6 weeks. Keep up with check-ups and vaccines as your doctor advises.'];
     return ['Keep going','Routines start to appear slowly, and there is no single right schedule. You are doing better than you think.'];
   }
+  var ROLE_TIPS={
+    mom:[['Rest counts as care','Sleep when baby sleeps, even for short naps. Say yes when someone offers to help with meals or chores.'],
+      ['Eat and drink','Keep water and a snack where you usually feed. Your body is doing a lot of work, and it needs fuel.'],
+      ['Your recovery','Soreness and tiredness slowly ease. Tell your doctor about fever, heavy bleeding or severe pain, and do not wait for your check-up.'],
+      ['Your feelings matter','The baby blues in the first two weeks are common. If sadness or worry lasts longer or feels heavy, please talk to your doctor or midwife.'],
+      ['Feeding is a skill you learn','Breast or bottle, it takes practice for both of you. If feeding hurts or you are unsure, ask your doctor or a lactation consultant.']],
+    dad:[['Skin-to-skin is for dads too','Holding baby against your bare chest helps them calm down and helps you bond.'],
+      ['Take a night shift','Offer a long stretch of sleep to the baby\'s mom by taking a feed, a burp or a diaper change at night.'],
+      ['Ask how she is, not just the baby','Recovery is hard work. A meal, a glass of water and a kind word make a big difference.'],
+      ['Learn the basics early','Diapers, burping, swaddling and bath time are easy to learn by doing. Confidence comes quickly.'],
+      ['Dads can feel low too','Feeling worn out or down after a baby is common. Talking to someone you trust, or your doctor, is a strong thing to do.']],
+    other:[['Small acts help','Washing bottles, cooking a meal or holding baby so the parents can rest all count.'],
+      ['Follow the parents\' lead','Every family has its own way. Ask what would help most today.']]
+  };
+  function roleTip(){var r=myRole(),a=ROLE_TIPS[r];if(!a)return null;var d=Math.floor(Date.now()/864e5);return a[d%a.length];}
+
+  /* ---------- install help ---------- */
+  var deferredPrompt=null,instPlat='';
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;if(cur==='app')renderInstall();});
+  window.addEventListener('appinstalled',function(){deferredPrompt=null;if(cur==='app')renderInstall();});
+  function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
+  function detectPlat(){var u=navigator.userAgent||'';if(/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';if(/android/i.test(u))return 'android';return 'desktop';}
+  var INST={
+    android:['Open this page in Chrome.','Tap the three dots at the top right.','Tap \"Install app\" (or \"Add to Home screen\").','Tap \"Install\". Little Log now sits with your other apps.'],
+    ios:['Open this page in Safari. It works best there.','Tap the Share button, the square with an arrow pointing up. It is at the bottom of Safari, or at the top right in Chrome.','Scroll down and tap \"Add to Home Screen\".','Tap \"Add\". Little Log now opens full screen from your home screen.'],
+    desktop:['Open this page in Chrome or Edge.','Look for the small install icon at the right end of the address bar.','Click it, then click \"Install\".']
+  };
+  var PLATN={android:'Android',ios:'iPhone or iPad',desktop:'Computer'};
+  function installText(){var pl=detectPlat();return isStandalone()?'Little Log is already installed on this device.':'Open the menu (top left), then \"Install on your phone\", for the steps for '+PLATN[pl]+'.';}
+  function renderInstall(){
+    var box=$('inst');if(!box)return;box.innerHTML='';
+    if(isStandalone()){box.appendChild(el('p','note','Little Log is already installed on this device.'));return;}
+    if(!instPlat)instPlat=detectPlat();
+    var ch=el('div','chips');Object.keys(PLATN).forEach(function(k){var c=el('button','chip'+(k===instPlat?' sel':''),PLATN[k]);c.onclick=function(){instPlat=k;renderInstall();};ch.appendChild(c);});
+    box.appendChild(ch);
+    if(instPlat===detectPlat()&&deferredPrompt){var ib=el('button','btn','Install now');ib.onclick=function(){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;renderInstall();});};box.appendChild(ib);}
+    var ol=el('ol');INST[instPlat].forEach(function(t){ol.appendChild(el('li',null,t));});box.appendChild(ol);
+    box.appendChild(el('p','note','Installing gives you a one-tap icon, full screen, and it opens even with a weak signal.'));
+  }
   setInterval(function(){if(cur==='app'&&!drawerOpen()){age();render();}},30000);
 
   if(FIREBASE_CONFIG){initFb();}else{begin(LocalStore());}
 })();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<div id="upd" role="status" hidden><span>\u2757 Update available! Tap Refresh to get the newest version.</span><button id="updBtn" type="button">Refresh</button></div>
+<script>
+if('serviceWorker' in navigator){
+  var hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl){var u=document.getElementById('upd');if(u)u.hidden=false;}hadCtl=true;});
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    function chk(){try{reg.update();}catch(e){}}
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)chk();});
+    setInterval(chk,30*60*1000);
+  }).catch(function(){});
+}
+document.getElementById('updBtn').onclick=function(){location.reload();};
+</script>
 </body>
 </html>
