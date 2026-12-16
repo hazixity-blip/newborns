@@ -142,6 +142,46 @@ ul.log li.new{border-left:5px solid var(--accent)}
 .gcard.dng .tips{margin:0 0 12px;color:var(--ink);font-size:.95rem}
 .gcard.dng .tips li{margin:4px 0}
 .gcard.dng label{display:block;font-weight:700;margin-top:10px}
+.stack{display:grid;gap:8px}
+.lbl{display:block;font-weight:700;font-size:.85rem;margin-top:8px;color:var(--mute)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pane[hidden]{display:none}
+.subtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.subtabs .chip{flex:none}
+#edm .gcard{max-height:92vh;overflow:auto}
+.edc label{display:block;font-weight:700;font-size:.9rem;margin-top:10px}
+#remBox .rem{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-left:6px solid var(--diaper);border-radius:var(--r);padding:10px 14px;margin:0 0 10px}
+#remBox .rem.red{border-left-color:#c0392b}
+#remBox .rem b{display:block}
+#remBox .rem span{color:var(--mute);font-size:.88rem}
+#remBox .rem button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;font-size:.85rem;margin-left:6px}
+#remBox .rem .rb{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px;margin:10px 0 2px}
+.bars i{flex:1;display:block;border-radius:4px 4px 0 0;min-height:2px}
+.bars i.z{opacity:.25}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.75rem}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.stat div{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.15rem}
+.stat span{font-size:.78rem;color:var(--mute)}
+details.day{margin-top:8px;padding:10px 14px}
+details.day summary{font-weight:700;font-size:.92rem}
+details.day .btn{margin-top:4px}
+svg.gr{width:100%;height:auto;display:block;margin-top:8px}
+svg.gr .gl{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+svg.gr .gp{fill:var(--accent)}
+svg.gr text{fill:var(--mute);font-size:10px;font-family:inherit}
+svg.gr .gg{stroke:var(--line);stroke-width:1}
+.medrow{background:var(--bg);border-radius:14px;padding:10px 14px;margin-top:8px}
+.medrow small{color:var(--mute);display:block}
+.medrow select{margin:8px 0 0}
+.medrow .btn{margin:0;padding:8px 14px;font-size:.85rem;flex:none}
+ul.log button.ed{font-size:.85rem;font-weight:700;text-decoration:underline;padding:6px 8px}
+ul.log button.mk{background:var(--accent);color:var(--card);border:0;border-radius:999px;font:inherit;font-size:.82rem;font-weight:800;padding:7px 12px;cursor:pointer}
+.ok{color:#26825f;font-weight:700}
+.over{color:#c0392b;font-weight:700}
+:root[data-dark] .ok{color:#6fd0ae}
+:root[data-dark] .over{color:#ff8a7d}
 </style>
 </head>
 <body>
@@ -209,6 +249,9 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <div class="chips" id="modeChips"><button class="chip" data-v="auto">Auto</button><button class="chip" data-v="light">Light</button><button class="chip" data-v="dark">Dark</button></div>
     <h4>Install on your phone</h4>
     <div class="inst" id="inst"></div>
+    <h4>Back up and export</h4>
+    <div class="stack"><button class="btn" id="exJson">Download full backup</button><button class="btn" id="exCsv">Download spreadsheet (CSV)</button></div>
+    <p class="note">The backup holds everything: entries, medicines, growth, vaccines, visits and notes with photos. The spreadsheet opens in Excel or Google Sheets.</p>
     <h4>Account and help</h4>
     <div class="foot" id="foot"></div>
     <div id="dzWrap">
@@ -233,6 +276,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   <p class="last" id="last"></p>
   <section class="tipcard" id="dayTip" hidden><b id="dtH"></b><span id="dtB"></span></section>
   <section class="tipcard" id="roleTip" hidden><b id="rtH"></b><span id="rtB"></span></section>
+  <section id="remBox" hidden aria-live="polite" aria-label="Reminders"></section>
 
   <div class="when" role="group" aria-label="When did it happen">
     <span>It happened:</span>
@@ -245,10 +289,23 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <button class="act s" id="bS">Start sleep<small id="sSub">tap when baby falls asleep</small></button>
     <button class="act d" id="bD">Diaper<small>one tap</small></button>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <h3>Today <button class="btn quiet" id="undo">Undo last</button></h3>
   <ul class="log" id="list"></ul>
   <p class="hint" id="empty">Nothing logged yet today. Tap <b>Feed</b>, <b>Diaper</b> or <b>Start sleep</b> above and it will show up here. You can't get it wrong, and <b>Undo last</b> is always there.</p>
+  </div>
+
+  <div class="tab" data-tab="history" hidden>
+  <section class="card">
+    <h2>Trends</h2>
+    <p>Patterns over the last days. Tap a day further down to see, fix or add entries.</p>
+    <div class="chips" id="hRange" role="group" aria-label="How many days"><button class="chip sel" data-v="7">7 days</button><button class="chip" data-v="14">14 days</button><button class="chip" data-v="30">30 days</button></div>
+    <div id="hStats"></div>
+  </section>
+  <section class="card"><h2>Feeds per day</h2><div id="hFeeds"></div></section>
+  <section class="card"><h2>Sleep per day</h2><div id="hSleep"></div></section>
+  <section class="card"><h2>Diapers per day</h2><div id="hDiap"></div></section>
+  <h3 style="margin:20px 0 0">Day by day</h3>
+  <div id="hDays"></div>
   </div>
 
   <div class="tab" data-tab="together" hidden>
@@ -268,6 +325,74 @@ ul.log li.new{border-left:5px solid var(--accent)}
   </div>
 
   <div class="tab" data-tab="care" hidden>
+  <div class="subtabs" id="careTabs" role="group" aria-label="Care sections">
+    <button class="chip sel" data-p="meds">Medicines</button><button class="chip" data-p="growth">Growth</button><button class="chip" data-p="vax">Vaccines</button><button class="chip" data-p="visits">Visits</button><button class="chip" data-p="info">Info</button>
+  </div>
+
+  <div class="pane" data-pane="meds">
+  <section class="card">
+    <h2>Medicines and vitamins</h2>
+    <p>Write down what was given and when, so nothing is missed or doubled. Always follow your doctor's instructions.</p>
+    <div id="medList"></div>
+  </section>
+  <section class="card">
+    <h2>Log a medicine or vitamin</h2>
+    <input id="mName" list="medNames" placeholder="Name, for example Vitamin D drops" maxlength="60" autocomplete="off" aria-label="Medicine or vitamin name">
+    <datalist id="medNames"></datalist>
+    <input id="mDose" placeholder="Dose (optional), for example 400 IU or 5 ml" maxlength="40" aria-label="Dose">
+    <select id="mWho" aria-label="Who is it for"><option>Baby</option><option>Mom</option></select>
+    <label class="lbl" for="mWhen">When it was given (leave empty for right now)</label>
+    <input id="mWhen" type="datetime-local">
+    <button class="btn" id="mAdd">Log it</button>
+    <p class="err" id="mErr" role="alert"></p>
+  </section>
+  <section class="card"><h2>Recent</h2><ul class="log" id="medHist"></ul></section>
+  </div>
+
+  <div class="pane" data-pane="growth" hidden>
+  <section class="card">
+    <h2>Growth</h2>
+    <div class="chips" id="gMetric" role="group" aria-label="What to chart"><button class="chip sel" data-v="w">Weight</button><button class="chip" data-v="l">Length</button><button class="chip" data-v="h">Head size</button></div>
+    <div id="gStats"></div>
+    <div id="gChart"></div>
+  </section>
+  <section class="card">
+    <h2>Add a measurement</h2>
+    <label class="lbl" for="gDate">Date</label>
+    <input id="gDate" type="date">
+    <div class="row2">
+      <input id="gW" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Weight (kg)" aria-label="Weight in kilograms">
+      <input id="gL" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Length (cm)" aria-label="Length in centimetres">
+    </div>
+    <input id="gH" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Head size (cm), optional" aria-label="Head size in centimetres">
+    <button class="btn" id="gAdd">Add measurement</button>
+    <p class="err" id="gErr" role="alert"></p>
+  </section>
+  <section class="card"><h2>All measurements</h2><ul class="log" id="gList"></ul></section>
+  </div>
+
+  <div class="pane" data-pane="vax" hidden>
+  <section class="card">
+    <h2>Vaccinations</h2>
+    <p id="vxInfo"></p>
+    <div id="vxProg"></div>
+  </section>
+  <div id="vxGroups"></div>
+  <section class="card">
+    <h2>Add a vaccine</h2>
+    <p>Your pediatrician may suggest extras such as flu, hepatitis A, typhoid or chickenpox.</p>
+    <input id="xvName" placeholder="Vaccine name" maxlength="80" aria-label="Vaccine name">
+    <div class="row2">
+      <input id="xvAge" type="number" inputmode="decimal" min="0" step="any" placeholder="Due at age" aria-label="Due at age">
+      <select id="xvUnit" aria-label="Age unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option><option value="years">years</option></select>
+    </div>
+    <button class="btn" id="xvAdd">Add to the list</button>
+    <p class="err" id="xvErr" role="alert"></p>
+    <button class="btn quiet" id="xvReset">Restore the standard list</button>
+  </section>
+  </div>
+
+  <div class="pane" data-pane="visits" hidden>
   <section class="card">
     <h2>Doctor visits</h2>
     <p>For baby or for mom. Add the next one so it isn't forgotten.</p>
@@ -277,6 +402,9 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <button class="btn" id="vAdd" style="margin-top:4px">Add visit</button>
     <ul class="log" id="visits" style="margin-top:10px"></ul>
   </section>
+  </div>
+
+  <div class="pane" data-pane="info" hidden>
   <details class="urgent"><summary>When to call the doctor</summary>
     <h4>Call the doctor right away if baby:</h4>
     <ul class="tips">
@@ -320,6 +448,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <button class="btn" id="copy">Copy summary</button>
   </details>
   </div>
+  </div>
 
   <div class="tab" data-tab="me" hidden>
   <section class="card checks">
@@ -332,16 +461,37 @@ ul.log li.new{border-left:5px solid var(--accent)}
     <label><input type="checkbox" data-c="out"> Fresh air or a stretch</label>
     <label><input type="checkbox" data-c="ask"> Asked someone for help or a kind word</label>
   </section>
+  <section class="card">
+    <h2>Reminders</h2>
+    <p>Reminders show at the top of the Today tab. Doctor visits and vaccines remind you on their own, and medicines remind you once you pick "Remind every..." on a medicine in Care.</p>
+    <p style="margin-top:10px;color:var(--ink);font-weight:700">Remind me about feeds (this phone only)</p>
+    <div class="chips" id="remFeed" role="group" aria-label="Feed reminder"><button class="chip" data-v="0">Off</button><button class="chip" data-v="2">2 h</button><button class="chip" data-v="3">3 h</button><button class="chip" data-v="4">4 h</button></div>
+    <button class="btn" id="remNotif">Turn on phone notifications</button>
+    <p id="remNote">Notifications can only appear while Little Log is open or was used recently, because there is no server to send them when the app is closed.</p>
+    <p class="err" id="remErr" role="alert"></p>
+  </section>
   </div>
 
   <nav class="nav" id="nav" aria-label="Main"><div>
     <button data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Today</button>
+    <button data-t="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>History</button>
     <button data-t="together" id="navT" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.8-9.5-10A5 5 0 0 1 12 7a5 5 0 0 1 9.5 4c-1.5 5.2-9.500 10-9.500 10z"/></svg>Together</button>
     <button data-t="care"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>Care</button>
     <button data-t="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
   </div></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </section>
 </main>
+
+<div class="overlay" id="edm" hidden role="dialog" aria-modal="true" aria-labelledby="eT">
+  <div class="gcard edc">
+    <h2 id="eT"></h2>
+    <div id="eF"></div>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="grow"><button class="btn quiet" id="eCancel">Cancel</button><button class="btn" id="eSave" style="margin:0">Save</button></div>
+    <button class="btn quiet" id="eDel" style="color:#c0392b" hidden>Delete this entry</button>
+  </div>
+</div>
 
 <div class="overlay" id="danger" hidden role="alertdialog" aria-modal="true" aria-labelledby="xT" aria-describedby="xP">
   <div class="gcard dng">
@@ -385,7 +535,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
 
   var $=function(id){return document.getElementById(id);};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-  var store=null, D={doc:{},logs:[],notes:[],visits:[],activity:[]}, me={uid:'local',name:''}, offset=0, photo=null, editing=false, fid='', db=null, auth=null, cur='';
+  var store=null, D={doc:{},logs:[],notes:[],visits:[],activity:[],growth:[],meds:[]}, me={uid:'local',name:''}, offset=0, photo=null, editing=false, fid='', db=null, auth=null, cur='';
   function show(id){cur=id;['auth','family','welcome','app'].forEach(function(s){$(s).hidden=s!==id;});}
   function day(t){return new Date(t).toDateString();}
   function fmtT(t){return new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
@@ -404,12 +554,13 @@ ul.log li.new{border-left:5px solid var(--accent)}
   function LocalStore(){
     var K='littlelog.local', cb;
     try{var r=JSON.parse(localStorage.getItem(K));if(r)D=r;}catch(e){}
-    D.doc=D.doc||{};D.logs=D.logs||[];D.notes=[];D.visits=D.visits||[];D.activity=[];
+    D.doc=D.doc||{};D.logs=D.logs||[];D.notes=[];D.visits=D.visits||[];D.activity=[];D.growth=D.growth||[];D.meds=D.meds||[];
     function persist(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}cb(D);}
     return {mode:'local',
       start:function(f){cb=f;cb(D);},
       patch:function(p){Object.assign(D.doc,p);persist();},
       add:function(c,o){o.id=Date.now()+Math.random().toString(36).slice(2,6);D[c].push(o);persist();return o.id;},
+      upd:function(c,id,p){D[c].forEach(function(x){if(x.id===id)Object.assign(x,p);});persist();},
       del:function(c,id){D[c]=D[c].filter(function(x){return x.id!==id;});persist();}};
   }
   function FbStore(code){
@@ -424,19 +575,21 @@ ul.log li.new{border-left:5px solid var(--accent)}
           if(e&&e.code==='permission-denied'){familyGone('You no longer have access to that family space, so you are back at the start.');return;}
           alert('Could not load your family space: '+e.message);
         }));
-        ['logs','notes','visits','activity'].forEach(function(c){
-          var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(c==='logs'?300:c==='notes'?20:30);
-          unsubs.push(q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);},function(){}));});},
-      patch:function(p){ref.update(p);},
-      add:function(c,o){var r=ref.collection(c).doc();var p=r.set(o);if(c==='activity'&&p&&p.catch)p.catch(function(){});return r.id;},
-      del:function(c,id){ref.collection(c).doc(id).delete();}};
+        var LIM={logs:1000,notes:20,activity:30,growth:200,meds:300};
+        ['logs','notes','visits','activity','growth','meds'].forEach(function(c){
+          var q=ref.collection(c); if(c!=='visits')q=q.orderBy('t','desc').limit(LIM[c]);
+          unsubs.push(q.onSnapshot(function(s){D[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});cb(D);},function(e){if(c==='growth'||c==='meds')writeFail(c,e);}));});},
+      patch:function(p){ref.update(p).catch(function(e){writeFail('family',e);});},
+      add:function(c,o){var r=ref.collection(c).doc();var p=r.set(o);if(p&&p.catch)p.catch(function(e){if(c!=='activity')writeFail(c,e);});return r.id;},
+      upd:function(c,id,p){ref.collection(c).doc(id).update(p).catch(function(e){writeFail(c,e);});},
+      del:function(c,id){ref.collection(c).doc(id).delete().catch(function(e){writeFail(c,e);});}};
   }
   // The family space was erased (maybe by your partner): drop back to the create/join screen.
   function familyGone(msg){
     if(store&&store.stop)store.stop();
     try{localStorage.removeItem('littlelog.fid.'+me.uid);}catch(e){}
-    store=null;fid='';editing=false;D={doc:{},logs:[],notes:[],visits:[],activity:[]};
-    closeDrawer(true);$('danger').hidden=true;showTab('home');
+    store=null;fid='';editing=false;D={doc:{},logs:[],notes:[],visits:[],activity:[],growth:[],meds:[]};
+    closeDrawer(true);$('danger').hidden=true;$('edm').hidden=true;showTab('home');
     show('family');$('fErr').textContent=msg||'That family space was erased, so you are back at the start.';
   }
   function begin(s){store=s;store.start(onData);}
@@ -542,6 +695,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     curTab=t;
     Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(s){s.hidden=s.dataset.tab!==t;});
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    if(t==='history'&&store)renderHistory();
     closePanel();window.scrollTo(0,0);
   }
   $('nav').onclick=function(e){var b=e.target.closest('button');if(b)showTab(b.dataset.t);};
@@ -596,6 +750,10 @@ ul.log li.new{border-left:5px solid var(--accent)}
       out.push(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+': '+f+' feeds, '+dp+' diapers, sleep logged '+dur(s));
     }
     if(out.length===1)out.push('Nothing logged yet.');
+    var gs=D.growth.slice().sort(function(a,b){return b.t-a.t;})[0];
+    if(gs){var gp=[];if(gs.w!=null)gp.push('weight '+(+gs.w.toFixed(3))+' kg');if(gs.l!=null)gp.push('length '+(+gs.l.toFixed(1))+' cm');if(gs.h!=null)gp.push('head '+(+gs.h.toFixed(1))+' cm');out.push('Latest measurements ('+fmtD(gs.t)+'): '+gp.join(', '));}
+    var mw=D.meds.filter(function(m){return m.t>Date.now()-7*864e5;});
+    if(mw.length){var mc={};mw.forEach(function(m){var k=m.name+' ('+(m.who||'Baby').toLowerCase()+')';mc[k]=(mc[k]||0)+1;});out.push('Medicines and vitamins given in the last 7 days: '+Object.keys(mc).map(function(k){return k+' x'+mc[k];}).join(', '));}
     var up=D.visits.filter(function(v){return v.t>Date.now();}).sort(function(a,b){return a.t-b.t;});
     if(up.length){out.push('Upcoming visits:');up.forEach(function(v){out.push(fmtDT(v.t)+' ('+v.who+'): '+(v.note||''));});}
     return out.join('\n');
@@ -628,7 +786,8 @@ ul.log li.new{border-left:5px solid var(--accent)}
       var li=el('li'),dv=el('div',null,l.k==='feed'?'Feed':l.k==='sleep'?'Sleep: '+dur(l.ms):'Diaper'+(l.v?': '+l.v:''));
       dv.appendChild(el('small',null,fmtT(l.t)));
       var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete entry');x.onclick=function(){store.del('logs',l.id);};
-      li.appendChild(dv);li.appendChild(x);ul.appendChild(li);
+      var ed=el('button','x ed','Edit');ed.setAttribute('aria-label','Edit entry');ed.onclick=function(){editLog(l);};
+      li.appendChild(dv);li.appendChild(ed);li.appendChild(x);ul.appendChild(li);
     });
     $('empty').hidden=today.length>0;$('undo').hidden=!D.logs.length;
 
@@ -656,12 +815,14 @@ ul.log li.new{border-left:5px solid var(--accent)}
     up.concat(past).forEach(function(v){
       var li=el('li'),dv=el('div',null,(v.t>=now?'Upcoming: ':'')+v.who+(v.note?' \u2013 '+v.note:''));dv.appendChild(el('small',null,fmtDT(v.t)));
       var x=el('button','x','\u00d7');x.setAttribute('aria-label','Delete visit');x.onclick=function(){store.del('visits',v.id);};
-      li.appendChild(dv);li.appendChild(x);vl.appendChild(li);
+      var ev2=el('button','x ed','Edit');ev2.setAttribute('aria-label','Edit visit');ev2.onclick=function(){editVisit(v);};
+      li.appendChild(dv);li.appendChild(ev2);li.appendChild(x);vl.appendChild(li);
     });
     if(!D.visits.length){var ev=el('li',null,'No visits yet. Add the next check-up so it is not forgotten.');ev.style.color='var(--mute)';vl.appendChild(ev);}
     var ck={};try{ck=JSON.parse(localStorage.getItem(checksKey()))||{};}catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(c){c.checked=!!ck[c.dataset.c];});
     $('sumTxt').value=summary();
+    renderMore();
     renderAct();
     $('foot').innerHTML='';
     if(shared){$('foot').appendChild(el('span',null,'Family code (share only with your partner): '+fid+'  '));var cc=el('button',null,'Copy code');cc.onclick=function(){try{navigator.clipboard.writeText(fid);}catch(e){}cc.textContent='Copied';};$('foot').appendChild(cc);var so=el('button',null,'Sign out');so.onclick=function(){auth.signOut();location.reload();};$('foot').appendChild(so);}
@@ -672,9 +833,9 @@ ul.log li.new{border-left:5px solid var(--accent)}
 
   $('wChips').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;offset=+c.dataset.v;Array.prototype.forEach.call($('wChips').children,function(x){x.classList.toggle('sel',x===c);});};
   var toastT;
-  function toast(m,undo){var t=$('toast');t.innerHTML='';t.appendChild(el('span',null,m));
+  function toast(m,undo,ms){var t=$('toast');t.innerHTML='';t.appendChild(el('span',null,m));
     if(undo){var u=el('button',null,'Undo');u.onclick=function(){undo();t.hidden=true;};t.appendChild(u);}
-    t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},undo?5000:2500);}
+    t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},ms||(undo?5000:2500));}
   function logIt(kind,label){var id=store.add('logs',{k:kind,t:when()});notify(kind==='feed'?'logged a feed':'logged a diaper change');toast('Logged: '+label,function(){store.del('logs',id);});}
   $('bF').onclick=function(){logIt('feed','Feed');};
   $('bD').onclick=function(){logIt('diaper','Diaper');};
@@ -702,6 +863,547 @@ ul.log li.new{border-left:5px solid var(--accent)}
     store.add('notes',n);notify(photo?'shared a note with a photo':'sent a note');$('nText').value='';$('nPhoto').value='';photo=null;
   };
   $('copy').onclick=function(){var t=$('sumTxt'),b=this;t.select();try{navigator.clipboard.writeText(t.value);}catch(e){}b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary';},1500);};
+  /* ================= v2 features: edit, history, reminders, medicines, growth, vaccines, export ================= */
+  var warnedW={};
+  function writeFail(c,e){
+    var code=(e&&e.code)||'x';if(warnedW[c+code])return;warnedW[c+code]=1;
+    toast(code==='permission-denied'?'Firestore is blocking "'+c+'". Update your security rules to allow it.':'Could not save: '+((e&&e.message)||'unknown error'),null,7000);
+  }
+  function fmtD(t){return new Date(t).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'});}
+  function fmtDS(t){return new Date(t).toLocaleDateString([], {day:'numeric',month:'short'});}
+  function toLocalInput(t){var d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
+  function toDateInput(t){return toLocalInput(t).slice(0,10);}
+  function dateFromInput(x){return new Date(x+'T12:00:00').getTime();}
+  function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
+  function dayStartTs(t){var x=new Date(t);x.setHours(0,0,0,0);return x.getTime();}
+  function emptyLi(m){var e=el('li',null,m);e.style.color='var(--mute)';return e;}
+  function plural(n,w){return n+' '+w+(n===1?'':'s');}
+  function sgn(x,dp){var v=+x.toFixed(dp);return (v>0?'+':'')+v;}
+  function renderMore(){
+    [renderReminders,renderRemSettings,renderMeds,renderGrowth,renderVax].forEach(function(f){try{f();}catch(e){if(window.console)console.error(e);}});
+    if(curTab==='history'){try{renderHistory();}catch(e){if(window.console)console.error(e);}}
+  }
+  function setPath(path,val){
+    if(store.mode==='fb'){var o={};o[path]=val===undefined?firebase.firestore.FieldValue.delete():val;store.patch(o);}
+    else{var ps=path.split('.'),t=D.doc;for(var i=0;i<ps.length-1;i++){t[ps[i]]=t[ps[i]]||{};t=t[ps[i]];}
+      if(val===undefined)delete t[ps[ps.length-1]];else t[ps[ps.length-1]]=val;store.patch({});}
+  }
+
+  /* ---------- a generic edit dialog ---------- */
+  var edSp=null,edIn={},edArm=false;
+  function openEdit(sp){
+    edSp=sp;edArm=false;$('eT').textContent=sp.title;$('eErr').textContent='';
+    var box=$('eF');box.innerHTML='';edIn={};
+    sp.fields.forEach(function(f){
+      var lb=el('label',null,f.label),inp;
+      if(f.type==='sel'){inp=el('select');f.opts.forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];inp.appendChild(op);});inp.value=f.val;}
+      else{
+        inp=el('input');inp.type={dt:'datetime-local',date:'date',num:'number'}[f.type]||'text';
+        if(f.type==='num'){inp.step=f.step||'any';inp.setAttribute('inputmode','decimal');inp.min='0';}
+        if(f.type==='text'){inp.maxLength=f.max||80;inp.autocomplete='off';if(f.list)inp.setAttribute('list',f.list);}
+        inp.value=f.val==null?'':f.val;
+      }
+      lb.appendChild(inp);box.appendChild(lb);edIn[f.k]=inp;
+    });
+    $('eDel').hidden=!sp.onDel;$('eDel').textContent='Delete this entry';
+    $('eSave').textContent=sp.saveLabel||'Save';
+    $('edm').hidden=false;
+    var first=box.querySelector('input,select');if(first)first.focus();
+  }
+  function closeEdit(){$('edm').hidden=true;edSp=null;}
+  function readEdit(){
+    var v={};
+    edSp.fields.forEach(function(f){
+      var x=edIn[f.k].value;
+      v[f.k]=f.type==='dt'?(x?new Date(x).getTime():NaN):f.type==='date'?(x?dateFromInput(x):NaN):f.type==='num'?num(x):x.trim();
+    });
+    return v;
+  }
+  $('eSave').onclick=function(){if(!edSp)return;var err=edSp.onSave(readEdit());if(err){$('eErr').textContent=err;return;}closeEdit();};
+  $('eCancel').onclick=closeEdit;
+  $('eDel').onclick=function(){if(!edSp)return;if(!edArm){edArm=true;$('eDel').textContent='Tap again to delete for good';return;}edSp.onDel();closeEdit();};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('edm').hidden)closeEdit();});
+
+  function futureErr(t){return t>Date.now()+60000?'That time is in the future.':'';}
+  function editLog(l){
+    var sl=l.k==='sleep',f=[{k:'t',label:sl?'Fell asleep at':'When',type:'dt',val:toLocalInput(l.t)}];
+    if(sl)f.push({k:'min',label:'Slept for (minutes)',type:'num',step:1,val:Math.round(l.ms/60000)});
+    openEdit({title:'Edit '+(l.k==='feed'?'feed':sl?'sleep':'diaper change'),fields:f,
+      onSave:function(v){
+        if(isNaN(v.t))return 'Please choose a date and time.';
+        if(futureErr(v.t))return futureErr(v.t);
+        var o={t:v.t};if(sl){if(!v.min||v.min<1)return 'Enter how many minutes baby slept.';o.ms=Math.round(v.min*60000);}
+        store.upd('logs',l.id,o);toast('Saved');
+      },
+      onDel:function(){store.del('logs',l.id);}});
+  }
+  function addLogDialog(baseTs){
+    openEdit({title:'Add a missed entry',saveLabel:'Add',fields:[
+      {k:'k',label:'What happened',type:'sel',val:'feed',opts:[['feed','Feed'],['diaper','Diaper'],['sleep','Sleep']]},
+      {k:'t',label:'When (for sleep, when baby fell asleep)',type:'dt',val:toLocalInput(Math.min(baseTs,Date.now()))},
+      {k:'min',label:'Sleep length in minutes (only for sleep)',type:'num',step:1,val:''}],
+      onSave:function(v){
+        if(isNaN(v.t))return 'Please choose a date and time.';
+        if(futureErr(v.t))return futureErr(v.t);
+        var o={k:v.k,t:v.t};if(v.k==='sleep'){if(!v.min||v.min<1)return 'Enter how many minutes baby slept.';o.ms=Math.round(v.min*60000);}
+        store.add('logs',o);notify('added a missed '+v.k+' entry');toast('Added');
+      }});
+  }
+  function editVisit(v){
+    openEdit({title:'Edit doctor visit',fields:[
+      {k:'t',label:'When',type:'dt',val:toLocalInput(v.t)},
+      {k:'who',label:'For',type:'sel',val:v.who||'Baby',opts:[['Baby','Baby'],['Mom','Mom']]},
+      {k:'note',label:'Reason or questions',type:'text',max:200,val:v.note||''}],
+      onSave:function(x){if(isNaN(x.t))return 'Please choose a date and time.';store.upd('visits',v.id,{t:x.t,who:x.who,note:x.note});toast('Saved');},
+      onDel:function(){store.del('visits',v.id);}});
+  }
+
+  /* ---------- History and trends ---------- */
+  var histDays=7,openDays={};
+  function firstDayTs(){
+    var f=Infinity,b=baby();D.logs.forEach(function(l){if(l.t<f)f=l.t;});
+    if(b.dob)f=Math.min(f,new Date(b.dob).getTime());
+    return isFinite(f)?dayStartTs(f):Infinity;
+  }
+  function hData(offset,n,by,first){
+    var out=[];
+    for(var i=offset+n-1;i>=offset;i--){
+      var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);
+      if(d.getTime()<first)continue;
+      var L=by[d.toDateString()]||[];
+      out.push({d:d,key:d.toDateString(),i:i,L:L,
+        f:L.filter(function(l){return l.k==='feed';}).length,
+        p:L.filter(function(l){return l.k==='diaper';}).length,
+        s:L.filter(function(l){return l.k==='sleep';}).reduce(function(a,l){return a+l.ms;},0)});
+    }
+    return out;
+  }
+  function hAvg(days){
+    var use=days.filter(function(d){return d.i!==0;});if(!use.length)use=days;if(!use.length)return null;
+    var n=use.length,r={f:0,p:0,s:0};use.forEach(function(d){r.f+=d.f;r.p+=d.p;r.s+=d.s;});
+    return {f:r.f/n,p:r.p/n,s:r.s/n};
+  }
+  function hBars(box,days,key,color,fmt,avgTxt){
+    box.innerHTML='';
+    var vals=days.map(function(d){return d[key];}),mx=Math.max.apply(null,vals.concat([1]));
+    var bs=el('div','bars');bs.setAttribute('role','img');bs.setAttribute('aria-label',avgTxt);
+    vals.forEach(function(v,i){var b=el('i',v?'':'z');b.style.height=Math.max(2,Math.round(v/mx*100))+'%';b.style.background=color;b.title=fmtDS(days[i].d)+': '+fmt(v);bs.appendChild(b);});
+    box.appendChild(bs);
+    var ax=el('div','axis');ax.appendChild(el('span',null,fmtDS(days[0].d)));ax.appendChild(el('span',null,'Today'));box.appendChild(ax);
+    box.appendChild(el('p',null,avgTxt));
+  }
+  function renderHistory(){
+    var by={};D.logs.forEach(function(l){var k=day(l.t);(by[k]=by[k]||[]).push(l);});
+    var first=firstDayTs(),days=hData(0,histDays,by,first),prev=hData(histDays,histDays,by,first);
+    var st=$('hStats');st.innerHTML='';
+    Array.prototype.forEach.call($('hRange').children,function(c){c.classList.toggle('sel',+c.dataset.v===histDays);});
+    ['hFeeds','hSleep','hDiap'].forEach(function(id){$(id).innerHTML='';});$('hDays').innerHTML='';
+    if(!days.length||!D.logs.length){st.appendChild(el('p','hint','Nothing to show yet. Log a few feeds, diapers and sleeps and the trends will appear here.'));return;}
+    var a=hAvg(days),pa=prev.length?hAvg(prev):null,anyPrev=prev.some(function(d){return d.L.length;});
+    var inRange=[];days.forEach(function(d){inRange=inRange.concat(d.L);});
+    var longest=0,longDay=null;inRange.forEach(function(l){if(l.k==='sleep'&&l.ms>longest){longest=l.ms;longDay=l.t;}});
+    var fe=inRange.filter(function(l){return l.k==='feed';}).map(function(l){return l.t;}).sort(function(x,y){return x-y;}),gaps=[];
+    for(var i=1;i<fe.length;i++){var g=fe[i]-fe[i-1];if(g<432e5)gaps.push(g);}
+    var gap=gaps.length?gaps.reduce(function(x,y){return x+y;},0)/gaps.length:0;
+    var tiles=el('div','stat');
+    [[(+a.f.toFixed(1))+'','feeds a day'],[dur(a.s),'sleep a day'],[(+a.p.toFixed(1))+'','diapers a day'],[gap?dur(gap):'-','between feeds']].forEach(function(t){var d=el('div');d.appendChild(el('b',null,t[0]));d.appendChild(el('span',null,t[1]));tiles.appendChild(d);});
+    st.appendChild(tiles);
+    if(longest)st.appendChild(el('p',null,'Longest sleep: '+dur(longest)+' ('+fmtDS(longDay)+').'));
+    if(pa&&anyPrev){
+      var dm=Math.round((a.s-pa.s)/6e4);
+      st.appendChild(el('p',null,'Compared with the '+histDays+' days before: feeds '+sgn(a.f-pa.f,1)+' a day, sleep '+(dm>=0?'+':'-')+dur(Math.abs(a.s-pa.s))+' a day, diapers '+sgn(a.p-pa.p,1)+' a day.'));
+    }
+    st.appendChild(el('p',null,'Averages leave out today because it is not finished yet.'));
+    hBars($('hFeeds'),days,'f','var(--feed)',function(v){return plural(v,'feed');},'Average '+(+a.f.toFixed(1))+' feeds a day.');
+    hBars($('hSleep'),days,'s','var(--sleep)',function(v){return dur(v);},'Average '+dur(a.s)+' of logged sleep a day.');
+    hBars($('hDiap'),days,'p','var(--diaper)',function(v){return plural(v,'diaper');},'Average '+(+a.p.toFixed(1))+' diapers a day.');
+    var box=$('hDays');
+    days.slice().reverse().forEach(function(d){
+      var det=el('details','day'),sm=el('summary',null,(d.i===0?'Today':d.d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))+': '+plural(d.f,'feed')+', '+plural(d.p,'diaper')+', '+dur(d.s)+' sleep');
+      det.appendChild(sm);det.open=!!openDays[d.key];det.ontoggle=function(){openDays[d.key]=det.open;};
+      var ul=el('ul','log');ul.style.marginTop='10px';
+      d.L.slice().sort(function(x,y){return y.t-x.t;}).forEach(function(l){
+        var li=el('li'),dv=el('div',null,l.k==='feed'?'Feed':l.k==='sleep'?'Sleep: '+dur(l.ms):'Diaper');dv.appendChild(el('small',null,fmtT(l.t)));
+        var ed=el('button','x ed','Edit');ed.setAttribute('aria-label','Edit entry');ed.onclick=function(){editLog(l);};
+        li.appendChild(dv);li.appendChild(ed);ul.appendChild(li);
+      });
+      if(!d.L.length)ul.appendChild(emptyLi('Nothing logged this day.'));
+      det.appendChild(ul);
+      var add=el('button','btn quiet','Add a missed entry');add.onclick=function(){addLogDialog(d.i===0?Date.now():d.d.getTime());};det.appendChild(add);
+      box.appendChild(det);
+    });
+  }
+  $('hRange').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;histDays=+c.dataset.v;renderHistory();};
+
+  /* ---------- Care sub-tabs ---------- */
+  var careSub='meds';
+  function showCare(p){
+    careSub=p;
+    Array.prototype.forEach.call(document.querySelectorAll('.pane'),function(x){x.hidden=x.dataset.pane!==p;});
+    Array.prototype.forEach.call($('careTabs').children,function(c){var on=c.dataset.p===p;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on?'true':'false');});
+  }
+  $('careTabs').onclick=function(e){var c=e.target.closest('.chip');if(c)showCare(c.dataset.p);};
+  showCare('meds');
+
+  /* ---------- Medicines and vitamins ---------- */
+  function medKey(m){return (m.who||'Baby')+'|'+(m.name||'').trim().toLowerCase();}
+  function lastMed(k){var r=null;D.meds.forEach(function(m){if(medKey(m)===k&&(!r||m.t>r.t))r=m;});return r;}
+  function planHrs(k){var h=0;(D.doc.medPlans||[]).forEach(function(p){if(p.k===k)h=p.h;});return h;}
+  function setPlan(k,h){
+    var arr=(D.doc.medPlans||[]).filter(function(p){return p.k!==k;});if(h)arr.push({k:k,h:h});
+    store.patch({medPlans:arr});toast(h?'Reminder set':'Reminder off');
+  }
+  function giveMed(m){
+    var id=store.add('meds',{t:Date.now(),name:m.name,dose:m.dose||'',who:m.who||'Baby',by:me.uid,bn:nameOf(me.uid)});
+    notify('gave '+m.name+' to '+((m.who||'Baby')==='Mom'?'mom':'baby'));
+    toast('Logged: '+m.name,function(){store.del('meds',id);});
+  }
+  function editMed(m){
+    openEdit({title:'Edit medicine entry',fields:[
+      {k:'name',label:'Name',type:'text',max:60,val:m.name,list:'medNames'},
+      {k:'dose',label:'Dose (optional)',type:'text',max:40,val:m.dose||''},
+      {k:'who',label:'For',type:'sel',val:m.who||'Baby',opts:[['Baby','Baby'],['Mom','Mom']]},
+      {k:'t',label:'When it was given',type:'dt',val:toLocalInput(m.t)}],
+      onSave:function(v){
+        if(!v.name)return 'Please enter the name.';if(isNaN(v.t))return 'Please choose a date and time.';if(futureErr(v.t))return futureErr(v.t);
+        store.upd('meds',m.id,{name:v.name,dose:v.dose,who:v.who,t:v.t});toast('Saved');
+      },
+      onDel:function(){store.del('meds',m.id);}});
+  }
+  function renderMeds(){
+    var box=$('medList');
+    if(box.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
+    var M=D.meds.slice().sort(function(a,b){return b.t-a.t;}),seen={},groups=[],names={};
+    M.forEach(function(m){var k=medKey(m);if(!seen[k]){seen[k]=1;groups.push(m);}});
+    var dl=$('medNames');dl.innerHTML='';
+    M.forEach(function(m){var n=(m.name||'').trim(),lk=n.toLowerCase();if(n&&!names[lk]){names[lk]=1;var o=el('option');o.value=n;dl.appendChild(o);}});
+    box.innerHTML='';
+    if(!groups.length)box.appendChild(el('p','hint','Nothing logged yet. Log a vitamin or medicine below, and it will show here with when it was last given.'));
+    groups.forEach(function(m){
+      var k=medKey(m),row=el('div','medrow'),top=el('div','grow'),tx=el('div');
+      tx.appendChild(el('b',null,m.name));
+      tx.appendChild(el('small',null,'For '+(m.who||'Baby').toLowerCase()+(m.dose?' \u2022 '+m.dose:'')));
+      tx.appendChild(el('small',null,'Last given '+ago(m.t)+(m.bn?' by '+m.bn:'')));
+      var g=el('button','btn','Give again now');
+      g.onclick=function(){var mins=(Date.now()-m.t)/6e4;if(mins<60&&!g.dataset.s){g.dataset.s='1';g.textContent='Given '+Math.max(1,Math.round(mins))+' min ago. Log anyway?';return;}giveMed(m);};
+      top.appendChild(tx);top.appendChild(g);row.appendChild(top);
+      var sel=el('select');sel.setAttribute('aria-label','Reminder for '+m.name);
+      [['','No reminder'],['4','Remind every 4 hours'],['6','Remind every 6 hours'],['8','Remind every 8 hours'],['12','Remind every 12 hours'],['24','Remind every day']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op);});
+      var ph=planHrs(k);sel.value=ph?String(ph):'';
+      sel.onchange=function(){setPlan(k,+sel.value||0);};
+      row.appendChild(sel);box.appendChild(row);
+    });
+    var ul=$('medHist');ul.innerHTML='';
+    M.slice(0,15).forEach(function(m){
+      var li=el('li'),dv=el('div',null,m.name+(m.dose?' ('+m.dose+')':'')+' for '+(m.who||'Baby').toLowerCase());
+      dv.appendChild(el('small',null,fmtDT(m.t)+(m.bn?' \u2022 '+m.bn:'')));
+      var ed=el('button','x ed','Edit');ed.setAttribute('aria-label','Edit '+m.name+' entry');ed.onclick=function(){editMed(m);};
+      li.appendChild(dv);li.appendChild(ed);ul.appendChild(li);
+    });
+    if(!M.length)ul.appendChild(emptyLi('Nothing yet.'));
+  }
+  $('mAdd').onclick=function(){
+    var n=$('mName').value.trim();if(!n){$('mErr').textContent='Please type the name of the medicine or vitamin.';return;}
+    var w=$('mWhen').value,t=w?new Date(w).getTime():Date.now();
+    if(isNaN(t)){$('mErr').textContent='Please choose a valid date and time.';return;}
+    if(futureErr(t)){$('mErr').textContent=futureErr(t);return;}
+    $('mErr').textContent='';var who=$('mWho').value;
+    var id=store.add('meds',{t:t,name:n,dose:$('mDose').value.trim(),who:who,by:me.uid,bn:nameOf(me.uid)});
+    notify('gave '+n+' to '+(who==='Mom'?'mom':'baby'));toast('Logged: '+n,function(){store.del('meds',id);});
+    $('mName').value='';$('mDose').value='';$('mWhen').value='';
+  };
+
+  /* ---------- Growth ---------- */
+  var gMetric='w',GM={w:{n:'Weight',f:function(v){return (+v.toFixed(3))+' kg';}},l:{n:'Length',f:function(v){return (+v.toFixed(1))+' cm';}},h:{n:'Head size',f:function(v){return (+v.toFixed(1))+' cm';}}};
+  var NS='http://www.w3.org/2000/svg';
+  function svgEl(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function drawChart(box,pts,m){
+    box.innerHTML='';
+    if(!pts.length){box.appendChild(el('p','hint','No '+m.n.toLowerCase()+' recorded yet. Add a measurement below.'));return;}
+    var W=320,H=170,L=38,R=10,T=10,B=26,xs=pts.map(function(p){return p.x;}),ys=pts.map(function(p){return p.y;});
+    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    var pad=(y1-y0)*0.2||Math.max(0.2,y1*0.1);y0=Math.max(0,y0-pad);y1=y1+pad;
+    if(x1===x0){x0-=3*864e5;x1+=3*864e5;}
+    function X(v){return L+(v-x0)/(x1-x0)*(W-L-R);}function Y(v){return T+(1-(v-y0)/(y1-y0))*(H-T-B);}
+    var s=svgEl('svg',{viewBox:'0 0 '+W+' '+H,'class':'gr',role:'img','aria-label':m.n+' chart, '+pts.length+' measurements, latest '+m.f(pts[pts.length-1].y)});
+    for(var i=0;i<3;i++){var v=y0+(y1-y0)*i/2,y=Y(v);
+      s.appendChild(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,'class':'gg'}));
+      var tx=svgEl('text',{x:L-5,y:y+3,'text-anchor':'end'});tx.textContent=(+v.toFixed(m.n==='Weight'?1:0))+'';s.appendChild(tx);}
+    if(pts.length>1)s.appendChild(svgEl('polyline',{points:pts.map(function(p){return X(p.x).toFixed(1)+','+Y(p.y).toFixed(1);}).join(' '),'class':'gl'}));
+    pts.forEach(function(p){var c=svgEl('circle',{cx:X(p.x).toFixed(1),cy:Y(p.y).toFixed(1),r:3.5,'class':'gp'}),t=svgEl('title',{});t.textContent=fmtDS(p.x)+': '+m.f(p.y);c.appendChild(t);s.appendChild(c);});
+    var a=svgEl('text',{x:L,y:H-8});a.textContent=fmtDS(pts[0].x);s.appendChild(a);
+    if(pts.length>1){var z=svgEl('text',{x:W-R,y:H-8,'text-anchor':'end'});z.textContent=fmtDS(pts[pts.length-1].x);s.appendChild(z);}
+    box.appendChild(s);
+  }
+  function growthErr(w,l,h){
+    if(w==null&&l==null&&h==null)return 'Enter at least a weight, length or head size.';
+    if(w!=null&&(w<0.3||w>40))return 'That weight looks off. Please enter it in kilograms, for example 3.45.';
+    if(l!=null&&(l<20||l>150))return 'That length looks off. Please enter it in centimetres, for example 50.';
+    if(h!=null&&(h<20||h>70))return 'That head size looks off. Please enter it in centimetres, for example 35.';
+    return '';
+  }
+  function editGrowth(g){
+    openEdit({title:'Edit measurement',fields:[
+      {k:'t',label:'Date',type:'date',val:toDateInput(g.t)},
+      {k:'w',label:'Weight (kg)',type:'num',step:0.01,val:g.w==null?'':g.w},
+      {k:'l',label:'Length (cm)',type:'num',step:0.1,val:g.l==null?'':g.l},
+      {k:'h',label:'Head size (cm)',type:'num',step:0.1,val:g.h==null?'':g.h}],
+      onSave:function(v){
+        if(isNaN(v.t))return 'Please choose a date.';if(v.t>Date.now()+864e5)return 'That date is in the future.';
+        var e=growthErr(v.w,v.l,v.h);if(e)return e;
+        store.upd('growth',g.id,{t:v.t,w:v.w,l:v.l,h:v.h});toast('Saved');
+      },
+      onDel:function(){store.del('growth',g.id);}});
+  }
+  function renderGrowth(){
+    var G=D.growth.slice().sort(function(a,b){return a.t-b.t;}),m=GM[gMetric];
+    Array.prototype.forEach.call($('gMetric').children,function(c){var on=c.dataset.v===gMetric;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on?'true':'false');});
+    if(!$('gDate').value)$('gDate').value=toDateInput(Date.now());
+    var pts=G.filter(function(g){return g[gMetric]!=null;}).map(function(g){return {x:g.t,y:g[gMetric]};});
+    var st=$('gStats');st.innerHTML='';
+    if(pts.length){
+      var last=pts[pts.length-1],tiles=el('div','stat'),t1=el('div');t1.appendChild(el('b',null,m.f(last.y)));t1.appendChild(el('span',null,'latest ('+fmtDS(last.x)+')'));tiles.appendChild(t1);
+      if(pts.length>1){
+        var pv=pts[pts.length-2],df=last.y-pv.y,t2=el('div'),big=gMetric==='w'?(df>=0?'+':'-')+Math.abs(Math.round(df*1000))+' g':sgn(df,1)+' cm';
+        t2.appendChild(el('b',null,big));t2.appendChild(el('span',null,'since '+fmtDS(pv.x)));tiles.appendChild(t2);
+      }
+      st.appendChild(tiles);
+    }
+    drawChart($('gChart'),pts,m);
+    var ul=$('gList');ul.innerHTML='';
+    var desc=G.slice().reverse();
+    desc.forEach(function(g,i){
+      var parts=[];if(g.w!=null)parts.push(GM.w.f(g.w));if(g.l!=null)parts.push(GM.l.f(g.l));if(g.h!=null)parts.push('head '+GM.h.f(g.h));
+      var li=el('li'),dv=el('div',null,parts.join('  \u2022  '));
+      var small=fmtD(g.t);
+      if(g.w!=null){for(var j=i+1;j<desc.length;j++){if(desc[j].w!=null){var d=Math.round((g.w-desc[j].w)*1000);small+='  \u2022  '+(d>=0?'+':'-')+Math.abs(d)+' g since '+fmtDS(desc[j].t);break;}}}
+      dv.appendChild(el('small',null,small));
+      var ed=el('button','x ed','Edit');ed.setAttribute('aria-label','Edit measurement from '+fmtDS(g.t));ed.onclick=function(){editGrowth(g);};
+      li.appendChild(dv);li.appendChild(ed);ul.appendChild(li);
+    });
+    if(!G.length)ul.appendChild(emptyLi('No measurements yet. A birth weight is a great first entry.'));
+  }
+  $('gMetric').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;gMetric=c.dataset.v;renderGrowth();};
+  $('gAdd').onclick=function(){
+    var t=$('gDate').value?dateFromInput($('gDate').value):NaN,w=num($('gW').value),l=num($('gL').value),h=num($('gH').value);
+    if(isNaN(t)){$('gErr').textContent='Please choose a date.';return;}
+    if(t>Date.now()+864e5){$('gErr').textContent='That date is in the future.';return;}
+    var e=growthErr(w,l,h);if(e){$('gErr').textContent=e;return;}
+    $('gErr').textContent='';store.add('growth',{t:t,w:w,l:l,h:h});
+    notify('added a measurement'+(w!=null?' ('+GM.w.f(w)+')':''));toast('Measurement added');
+    $('gW').value='';$('gL').value='';$('gH').value='';
+  };
+
+  /* ---------- Vaccination checklist ---------- */
+  // Source: India's National Immunisation Schedule (Ministry of Health and Family Welfare). Ages are in days from birth.
+  var DEF_VAX=[
+    ['bcg','BCG (tuberculosis)',0],['hepb0','Hepatitis B, birth dose',0],['opv0','OPV 0 (oral polio drops)',0],
+    ['penta1','Pentavalent 1 (DPT, hepatitis B, Hib)',42],['opv1','OPV 1 (oral polio drops)',42],['rota1','Rotavirus 1',42],['fipv1','fIPV 1 (injectable polio)',42],['pcv1','PCV 1 (pneumococcal)',42],
+    ['penta2','Pentavalent 2',70],['opv2','OPV 2',70],['rota2','Rotavirus 2',70],
+    ['penta3','Pentavalent 3',98],['opv3','OPV 3',98],['rota3','Rotavirus 3',98],['fipv2','fIPV 2',98],['pcv2','PCV 2',98],
+    ['mr1','Measles-Rubella (MR) 1',274],['pcvb','PCV booster',274],['je1','Japanese encephalitis (JE) 1, where applicable',274],['vita1','Vitamin A, first dose',274],
+    ['mr2','Measles-Rubella (MR) 2',487],['dpt1','DPT booster 1',487],['opvb','OPV booster',487],['je2','JE 2, where applicable',487],['vita2','Vitamin A, second dose',487],
+    ['dpt2','DPT booster 2',1826],['td10','Td (tetanus and diphtheria), 10 years',3652],['td16','Td (tetanus and diphtheria), 16 years',5844]
+  ];
+  function vaxList(){
+    if(Array.isArray(D.doc.vaxList))return D.doc.vaxList;
+    return DEF_VAX.map(function(a){return {id:a[0],n:a[1],d:a[2]};});
+  }
+  function vaxGiven(id){return (D.doc.vax||{})[id];}
+  function ageLabel(d){
+    if(d===0)return 'At birth';
+    if(d<=105)return plural(Math.round(d/7),'week');
+    if(d<730)return plural(Math.round(d/30.44),'month');
+    return plural(Math.round(d/365.25),'year');
+  }
+  function dobStart(){var b=baby();return b.dob?dayStartTs(new Date(b.dob).getTime()):null;}
+  function vaxDiff(v){var b=dobStart();if(b===null)return null;return Math.round((b+v.d*864e5-dayStartTs(Date.now()))/864e5);}
+  function vaxStatus(v){
+    var g=vaxGiven(v.id);if(g)return {t:'Given on '+fmtD(dateFromInput(g.d)),c:'ok'};
+    var df=vaxDiff(v);if(df===null)return {t:'Due at '+ageLabel(v.d),c:''};
+    var due=fmtD(dobStart()+v.d*864e5);
+    if(df<0)return {t:'Overdue by '+plural(-df,'day')+' (was due '+due+')',c:'over'};
+    if(df===0)return {t:'Due today',c:'over'};
+    return {t:'Due '+due+' (in '+plural(df,'day')+')',c:''};
+  }
+  function setVaxList(list){setPath('vaxList',list);}
+  function markGiven(v){
+    setPath('vax.'+v.id,{d:toDateInput(Date.now())});notify('marked '+v.n+' as given');
+    toast('Marked as given: '+v.n,function(){setPath('vax.'+v.id,undefined);});
+  }
+  var UNIT={days:1,weeks:7,months:30.44,years:365.25};
+  function bestUnit(d){
+    if(d===0)return {n:0,u:'days'};
+    if(d<=105&&d%7===0)return {n:d/7,u:'weeks'};
+    if(d<730)return {n:+(d/30.44).toFixed(1),u:'months'};
+    return {n:+(d/365.25).toFixed(1),u:'years'};
+  }
+  function editVax(v){
+    var g=vaxGiven(v.id),bu=bestUnit(v.d);
+    openEdit({title:'Edit vaccine',fields:[
+      {k:'n',label:'Name',type:'text',max:80,val:v.n},
+      {k:'age',label:'Due at age',type:'num',step:'any',val:bu.n},
+      {k:'u',label:'Age unit',type:'sel',val:bu.u,opts:[['days','days'],['weeks','weeks'],['months','months'],['years','years']]},
+      {k:'g',label:'Given on (leave empty if not given yet)',type:'date',val:g?g.d:''}],
+      onSave:function(x){
+        if(!x.n)return 'Please enter the vaccine name.';if(x.age==null)return 'Please enter the age it is due.';
+        var days=Math.round(x.age*UNIT[x.u]);
+        setVaxList(vaxList().map(function(y){return y.id===v.id?{id:y.id,n:x.n,d:days}:y;}));
+        if(!isNaN(x.g)){if(x.g>Date.now()+864e5)return 'The given date cannot be in the future.';setPath('vax.'+v.id,{d:toDateInput(x.g)});}
+        else if(g)setPath('vax.'+v.id,undefined);
+        toast('Saved');
+      },
+      onDel:function(){setVaxList(vaxList().filter(function(y){return y.id!==v.id;}));setPath('vax.'+v.id,undefined);}});
+  }
+  function renderVax(){
+    var list=vaxList().map(function(v,i){return {v:v,i:i};}).sort(function(a,b){return a.v.d-b.v.d||a.i-b.i;}).map(function(o){return o.v;});
+    var given=list.filter(function(v){return vaxGiven(v.id);}).length;
+    $('vxInfo').textContent="Standard list: India's National Immunisation Schedule (Ministry of Health). Your pediatrician may change it, so tap Edit on any vaccine to rename it, move its due age, or record the date it was given. Due dates count from the birth date.";
+    var pr=$('vxProg');pr.innerHTML='';
+    pr.appendChild(el('p',null,given+' of '+list.length+' given.'));
+    if(!baby().dob){var bt=el('button','btn','Add the birth date to see due dates');bt.onclick=function(){$('addDob').click();};pr.appendChild(bt);}
+    var box=$('vxGroups');box.innerHTML='';
+    if(!list.length)box.appendChild(el('p','hint','The list is empty. Add a vaccine below, or restore the standard list.'));
+    var cur=null,ul=null;
+    list.forEach(function(v){
+      if(cur===null||v.d!==cur){
+        cur=v.d;var card=el('section','card'),grp=list.filter(function(y){return y.d===v.d;}),gn=grp.filter(function(y){return vaxGiven(y.id);}).length;
+        card.appendChild(el('h2',null,ageLabel(v.d)));card.appendChild(el('p',null,gn+' of '+grp.length+' given'+(dobStart()!==null?'  \u2022  around '+fmtD(dobStart()+v.d*864e5):'')));
+        ul=el('ul','log');ul.style.marginTop='8px';card.appendChild(ul);box.appendChild(card);
+      }
+      var stt=vaxStatus(v),li=el('li'),dv=el('div',null,v.n),sm=el('small',stt.c,stt.t);dv.appendChild(sm);
+      var bx=el('div');bx.style.cssText='display:flex;gap:4px;align-items:center;flex:none';
+      if(!vaxGiven(v.id)){var mk=el('button','mk','Mark given');mk.setAttribute('aria-label','Mark '+v.n+' as given today');mk.onclick=function(){markGiven(v);};bx.appendChild(mk);}
+      var ed=el('button','x ed','Edit');ed.setAttribute('aria-label','Edit '+v.n);ed.onclick=function(){editVax(v);};bx.appendChild(ed);
+      li.appendChild(dv);li.appendChild(bx);ul.appendChild(li);
+    });
+  }
+  $('xvAdd').onclick=function(){
+    var n=$('xvName').value.trim(),a=num($('xvAge').value);
+    if(!n){$('xvErr').textContent='Please enter the vaccine name.';return;}
+    if(a==null){$('xvErr').textContent='Please enter the age it is due.';return;}
+    $('xvErr').textContent='';
+    var l=vaxList().slice();l.push({id:'c'+Date.now().toString(36),n:n,d:Math.round(a*UNIT[$('xvUnit').value])});
+    setVaxList(l);notify('added a vaccine to the list ('+n+')');toast('Added to the list');$('xvName').value='';$('xvAge').value='';
+  };
+  $('xvReset').onclick=function(){
+    var b=$('xvReset');
+    if(!b.dataset.s){b.dataset.s='1';b.textContent='Tap again to restore the standard list (your edits and added vaccines are removed)';return;}
+    delete b.dataset.s;b.textContent='Restore the standard list';setPath('vaxList',undefined);toast('Standard list restored');
+  };
+
+  /* ---------- Reminders ---------- */
+  function remKey(){return 'littlelog.rem.'+me.uid;}
+  function remGet(){var o={};try{o=JSON.parse(localStorage.getItem(remKey()))||{};}catch(e){}return {feed:+o.feed||0,notif:!!o.notif};}
+  function remSet(o){try{localStorage.setItem(remKey(),JSON.stringify(o));}catch(e){}}
+  function snzKey(){return 'littlelog.snz.'+me.uid;}
+  function snzGet(){try{return JSON.parse(localStorage.getItem(snzKey()))||{};}catch(e){return {};}}
+  function snzSet(k,u){var o=snzGet();o[k]=u;try{localStorage.setItem(snzKey(),JSON.stringify(o));}catch(e){}}
+  function lastLog(kind){var r=null;D.logs.forEach(function(l){if(l.k===kind&&(!r||l.t>r.t))r=l;});return r;}
+  function computeReminders(){
+    var out=[],now=Date.now(),R=remGet(),d=D.doc;
+    if(R.feed&&!d.sleepStart){var lf=lastLog('feed');if(lf&&now-lf.t>=R.feed*36e5)out.push({key:'feed',title:'Time for a feed?',sub:'The last feed was '+ago(lf.t)+'.'});}
+    (d.medPlans||[]).forEach(function(p){
+      var last=lastMed(p.k);
+      if(last&&now-last.t>=p.h*36e5)out.push({key:'med-'+p.k,title:last.name+' is due',sub:'Last given '+ago(last.t)+(last.bn?' by '+last.bn:'')+'.',red:true,act:['Log it now',function(){giveMed(last);}]});
+    });
+    D.visits.forEach(function(v){var dt=v.t-now;if(dt>0&&dt<=864e5)out.push({key:'visit-'+v.id,title:'Doctor visit soon ('+v.who+')',sub:fmtDT(v.t)+(v.note?' \u2013 '+v.note:'')});});
+    if(dobStart()!==null){
+      var due=[];vaxList().forEach(function(v){if(vaxGiven(v.id))return;var df=vaxDiff(v);if(df!==null&&df<=7&&df>=-90)due.push({v:v,df:df});});
+      if(due.length){
+        due.sort(function(a,b){return a.df-b.df;});var over=due.filter(function(x){return x.df<0;}).length;
+        out.push({key:'vax',title:due.length===1?'A vaccine is due':'Vaccines are due',red:over>0,
+          sub:due.slice(0,2).map(function(x){return x.v.n;}).join(', ')+(due.length>2?' and '+(due.length-2)+' more':'')+'. '+(over?over+' overdue.':'Coming up this week.'),
+          act:['Open list',function(){showTab('care');showCare('vax');}]});
+      }
+    }
+    return out;
+  }
+  var notified={};
+  function showNote(title,body,key){
+    var o={body:body,icon:'icon-192.png',tag:key};
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){return r.showNotification(title,o);}).catch(function(){try{new Notification(title,o);}catch(e){}});
+      else new Notification(title,o);
+    }catch(e){}
+  }
+  function maybeNotify(list){
+    var ok=remGet().notif&&('Notification' in window)&&Notification.permission==='granted',live={};
+    list.forEach(function(r){live[r.key]=1;if(ok&&!notified[r.key]){notified[r.key]=1;showNote(r.title,r.sub,r.key);}});
+    Object.keys(notified).forEach(function(k){if(!live[k])delete notified[k];});
+  }
+  function renderReminders(){
+    var box=$('remBox'),snz=snzGet(),now=Date.now(),all=computeReminders(),list=all.filter(function(r){return !(snz[r.key]>now);});
+    box.innerHTML='';box.hidden=!list.length;
+    list.slice(0,3).forEach(function(r){
+      var row=el('div','rem'+(r.red?' red':'')),tx=el('div'),bx=el('div','rb');
+      tx.appendChild(el('b',null,r.title));tx.appendChild(el('span',null,r.sub));row.appendChild(tx);
+      if(r.act){var a=el('button',null,r.act[0]);a.onclick=function(){r.act[1]();};bx.appendChild(a);}
+      var z=el('button',null,'Snooze');z.setAttribute('aria-label','Snooze this reminder for one hour');z.onclick=function(){snzSet(r.key,Date.now()+36e5);renderReminders();};bx.appendChild(z);
+      row.appendChild(bx);box.appendChild(row);
+    });
+    if(list.length>3)box.appendChild(el('p','hint','And '+(list.length-3)+' more reminders.'));
+    maybeNotify(list);
+  }
+  function renderRemSettings(){
+    var R=remGet(),sup=('Notification' in window);
+    Array.prototype.forEach.call($('remFeed').children,function(c){var on=+c.dataset.v===R.feed;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on?'true':'false');});
+    var on=R.notif&&sup&&Notification.permission==='granted';
+    $('remNotif').hidden=!sup;$('remNotif').textContent=on?'Phone notifications are on (tap to turn off)':'Turn on phone notifications';
+  }
+  $('remFeed').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;var R=remGet();R.feed=+c.dataset.v;remSet(R);renderRemSettings();renderReminders();};
+  $('remNotif').onclick=function(){
+    var R=remGet();$('remErr').textContent='';
+    if(R.notif){R.notif=false;remSet(R);renderRemSettings();return;}
+    Promise.resolve(Notification.requestPermission()).then(function(p){
+      if(p==='granted'){R.notif=true;remSet(R);showNote('Reminders are on','You will see them here while Little Log is open.','test');}
+      else $('remErr').textContent='Notifications are blocked for this site. Allow them in your phone or browser settings, then try again.';
+      renderRemSettings();
+    });
+  };
+
+  /* ---------- Export and backup ---------- */
+  function fetchAll(){
+    if(!store||store.mode!=='fb')return Promise.resolve({doc:D.doc,logs:D.logs,notes:D.notes,visits:D.visits,growth:D.growth,meds:D.meds});
+    var out={doc:D.doc};
+    return Promise.all(['logs','notes','visits','growth','meds'].map(function(c){
+      return store.ref.collection(c).get().then(function(s){out[c]=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});});
+    })).then(function(){return out;});
+  }
+  function saveFile(name,text,type){
+    var b=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+  }
+  function slug(){return (baby().name||'baby').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'baby';}
+  function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  function lt(t){return toLocalInput(t).replace('T',' ');}
+  function buildCsv(all){
+    var R=[['Type','Date and time','Details','Value','Notes']],asc=function(a,b){return a.t-b.t;};
+    all.logs.slice().sort(asc).forEach(function(l){R.push(l.k==='sleep'?['Sleep',lt(l.t),'Slept (minutes)',Math.round(l.ms/60000),'']:[l.k==='feed'?'Feed':'Diaper',lt(l.t),'','','']);});
+    all.meds.slice().sort(asc).forEach(function(m){R.push(['Medicine',lt(m.t),m.name+' (for '+(m.who||'Baby')+')',m.dose||'',m.bn?'Given by '+m.bn:'']);});
+    all.growth.slice().sort(asc).forEach(function(g){var dd=toDateInput(g.t);
+      if(g.w!=null)R.push(['Growth',dd,'Weight (kg)',g.w,'']);if(g.l!=null)R.push(['Growth',dd,'Length (cm)',g.l,'']);if(g.h!=null)R.push(['Growth',dd,'Head size (cm)',g.h,'']);});
+    all.visits.slice().sort(asc).forEach(function(v){R.push(['Doctor visit',lt(v.t),v.who||'',' ',v.note||'']);});
+    vaxList().forEach(function(v){var g=vaxGiven(v.id),b=dobStart();
+      R.push(['Vaccine',g?g.d:(b!==null?toDateInput(b+v.d*864e5):''),v.n,g?'Given':'Not given yet',g?'':(b!==null?'Due date':'Due at '+ageLabel(v.d))]);});
+    return '\ufeff'+R.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
+  }
+  function exportRun(kind,btn){
+    var label=btn.textContent;btn.disabled=true;btn.textContent='Preparing...';
+    fetchAll().then(function(all){
+      var stamp=toDateInput(Date.now());
+      if(kind==='json'){
+        var fam=Object.assign({},all.doc);delete fam.members;
+        saveFile('little-log-backup-'+slug()+'-'+stamp+'.json',JSON.stringify({app:'Little Log',exportedAt:new Date().toISOString(),family:fam,
+          vaccines:vaxList().map(function(v){var g=vaxGiven(v.id);return {name:v.n,dueAgeDays:v.d,givenOn:g?g.d:null};}),
+          logs:all.logs,meds:all.meds,growth:all.growth,visits:all.visits,notes:all.notes},null,1),'application/json');
+      }else saveFile('little-log-'+slug()+'-'+stamp+'.csv',buildCsv(all),'text/csv;charset=utf-8');
+      toast('Download started');
+    }).catch(function(e){toast('Could not export: '+((e&&e.message)||'please try again'),null,5000);}).then(function(){btn.disabled=false;btn.textContent=label;});
+  }
+  $('exJson').onclick=function(){exportRun('json',this);};
+  $('exCsv').onclick=function(){exportRun('csv',this);};
+
   /* ---------- danger zone (testing): erase all data / delete account ---------- */
   var dMode='',dBusy=false,dOpener=null;
   function clearMine(uid){
@@ -721,7 +1423,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
   }
   function wipeFamily(ref){
     var p=Promise.resolve();
-    ['logs','notes','visits','activity'].forEach(function(c){p=p.then(function(){return wipeSub(ref.collection(c));});});
+    ['logs','notes','visits','activity','growth','meds'].forEach(function(c){p=p.then(function(){return wipeSub(ref.collection(c));});});
     return p.then(function(){return ref.delete();});
   }
   function leaveFamily(ref){
@@ -802,6 +1504,7 @@ ul.log li.new{border-left:5px solid var(--accent)}
     {t:'Log in one tap',p:'Tap Feed after each feed and Diaper at each change. For sleep, tap Start sleep when baby drops off and Wake up when they wake.'},
     {t:'Forgot to tap, or tapped by mistake?',p:'Before you tap, choose "15 min ago" or "30 min ago" under "It happened". Tapped the wrong button? Press Undo on the message that appears, or Undo last in the list.'},
     {t:'You matter too',p:function(){return (store&&store.mode==='fb'?'Your partner can join with the family code in the menu (top left). The bell at the top shows what your partner has logged, and you can leave each other notes in the Together tab. ':'Everything stays on this device. ')+'Tick off the small daily check-in for yourself, and open "When to call the doctor" any time you are unsure. You can reopen this guide from the menu (the three lines at the top left).';}}
+    ,{t:'Beyond the basics',p:'History shows trends over the last week or month, and lets you fix or add entries. In Care you will find medicines and vitamins, growth, the vaccine checklist and doctor visits. Reminders appear at the top of Today.'}
     ,{t:'Put it on your home screen',p:function(){return installText();}}
   ];
   function GK(){return 'littlelog.guide.'+me.uid;}
